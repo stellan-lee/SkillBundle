@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ship PR"
+  short_description: "Safely ship reviewed changes as one Draft PR"
+  default_prompt: "Use $ship-pr to validate, commit, push, and create or update one Draft pull request."
+policy:
+  allow_implicit_invocation: false
