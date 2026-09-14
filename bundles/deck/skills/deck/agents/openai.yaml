@@ -1,0 +1,6 @@
+interface:
+  display_name: "Deck — create and revise"
+  short_description: "Create and revise product-first customer decks."
+  default_prompt: "Use $deck for this presentation task."
+policy:
+  allow_implicit_invocation: false

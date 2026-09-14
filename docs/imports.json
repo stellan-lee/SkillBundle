@@ -1,0 +1,14 @@
+[
+  {
+    "collection": "engineering",
+    "archive": "SkillBundle-v4.zip",
+    "sha256": "2589e9a829bcc486bffc6514ae3ac068ae5bc12f9931ebb238e0fcf3393fd5e6",
+    "files": 50
+  },
+  {
+    "collection": "deck",
+    "archive": "codex-deck-bundle-v1.0.0.zip",
+    "sha256": "2f9af3a9eac0288b1d26c710ce29bb99f37b018f186fe8b250b1331a6f71b905",
+    "files": 76
+  }
+]

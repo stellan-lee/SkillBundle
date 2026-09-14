@@ -1,0 +1,31 @@
+{
+  "job_id": "replace-me",
+  "mode": "create",
+  "purpose": "__NEEDS_INPUT__",
+  "audience": "__NEEDS_INPUT__",
+  "decision": "__NEEDS_INPUT__",
+  "language": "zh-CN",
+  "profile": "product-first",
+  "criteria_version": "1",
+  "scope": {
+    "include": [],
+    "exclude": []
+  },
+  "constraints": [],
+  "data_policy": {
+    "simulated_ui": "forbidden",
+    "financial_mode": "not_applicable"
+  },
+  "deliverables": [
+    "pptx",
+    "pdf",
+    "montage"
+  ],
+  "review_policy": {
+    "allow_self_review": false,
+    "max_repair_rounds": 2
+  },
+  "reference_roles": [],
+  "unresolved_business_questions": [],
+  "approved_assumptions": []
+}

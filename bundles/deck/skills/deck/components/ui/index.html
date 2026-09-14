@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分析工作台 — 本地演示组件</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong>分析工作台</strong><span class="muted">结果 · 操作 · 依据</span><span class="badge">模拟数据 / 非真实 AI</span></header>
+<div class="shell"><nav aria-label="分析任务"><div class="muted">工作任务</div><button data-go="overview">周度复盘</button><button data-go="before-after">处理前后比较</button><button data-go="summary">管理摘要</button><p>本地固定演示，不连接客户系统，不发送外部消息。</p></nav>
+<main id="main" data-state="overview"><div class="context"><span>范围：同类演示点位</span><span id="period"></span><button id="method">查看统计依据</button></div><section id="workspace"></section></main></div>
+<dialog id="evidence"><div class="dialog-head"><h2>这条结论的数据依据</h2><button id="close-evidence" aria-label="关闭依据">关闭</button></div><div id="evidence-content"></div></dialog>
+<footer>此组件是可修改的本地原型脚手架；截图不证明模型或客户部署已经实现。</footer>
+<script src="fixture.js"></script><script src="app.js"></script></body></html>

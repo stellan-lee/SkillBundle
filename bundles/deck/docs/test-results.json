@@ -1,0 +1,21 @@
+{
+  "test_date": "2026-09-14",
+  "python_regression_tests": 39,
+  "python_status": "passed",
+  "server_assertions": 6,
+  "pptx_smoke_pages": 4,
+  "rendered_revision": {
+    "modified_pages": [
+      1
+    ],
+    "unchanged_pages": [
+      2,
+      3,
+      4
+    ],
+    "unexpected_changes": 0
+  },
+  "ui_test": "offline DOM/state harness passed; normal HTTP capture and successful clipboard not verified",
+  "native_codex_test": "not run: executable unavailable",
+  "microsoft_powerpoint_test": "not run"
+}

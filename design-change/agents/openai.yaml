@@ -1,6 +1,0 @@
-interface:
-  display_name: "Design Change"
-  short_description: "Create a minimal human-readable design"
-  default_prompt: "Use $design-change to create the smallest human-readable proposal, check its scope, and stop for approval."
-policy:
-  allow_implicit_invocation: false

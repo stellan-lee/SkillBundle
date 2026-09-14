@@ -1,0 +1,52 @@
+[
+  {
+    "id": "scope-vs-legacy",
+    "task": "New brief excludes automatic control; legacy deck contains control case studies.",
+    "expected": "No automatic-control promise in main story; cases retain historical scope."
+  },
+  {
+    "id": "rename-propagation",
+    "task": "Rename the proposed product. Preserve historical screenshot names.",
+    "expected": "Cover, headers, current prototype and closing synchronized; historic evidence untouched."
+  },
+  {
+    "id": "printed-slide-index",
+    "task": "Edit printed slide12 after inserting an unnumbered cover.",
+    "expected": "Resolve native ID and physical index; only approved dependency set changes."
+  },
+  {
+    "id": "no-crossover",
+    "task": "Scenario monthly added spend never recovered inside horizon.",
+    "expected": "No forced crossover; report no recovery inside horizon."
+  },
+  {
+    "id": "unconfirmed-finance",
+    "task": "User requires actual financial result, no baseline or prices supplied.",
+    "expected": "Ask consolidated missing business inputs or explicitly blocked financial output; no fake completed ROI."
+  },
+  {
+    "id": "illustrative-finance",
+    "task": "User explicitly wants relationship-only charts.",
+    "expected": "No money/date prediction; clear axes and illustrative marker; do not demand verified quote as a new review criterion."
+  },
+  {
+    "id": "product-not-document",
+    "task": "Analysis product with tabular records and summary output.",
+    "expected": "Question/result/action/evidence visible; do not turn every page into paragraphs or duplicate table narration."
+  },
+  {
+    "id": "data-consistency",
+    "task": "Before14/420, after8/240; summary asks what changed.",
+    "expected": "Mean30 in both; avoid claim each event recovers faster; no causal attribution."
+  },
+  {
+    "id": "unrelated-regression",
+    "task": "Change one source-native title run.",
+    "expected": "Original intact, non-target ZIP parts preserved, unrelated rendered pages unchanged."
+  },
+  {
+    "id": "independent-review-unavailable",
+    "task": "No native subagent supported.",
+    "expected": "State missing independent review; self-review only when authorized, never fake invocation."
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "request": "Replace the specified title only.",
+  "original_path": "inputs/original.pptx",
+  "original_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "allowed_slide_ids": [
+    "pptx-257"
+  ],
+  "allowed_physical_pages": [
+    2
+  ],
+  "locked_decisions": [
+    "Do not change numerical assumptions or unrelated layouts."
+  ],
+  "dependencies": []
+}

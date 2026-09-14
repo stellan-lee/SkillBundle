@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "version": "4.0.0",
+  "checks": 463,
+  "errors": [],
+  "scope": "Offline structure, syntax, native role invariants and local reference checks; no live Codex calls."
+}

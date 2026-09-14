@@ -1,6 +1,0 @@
-interface:
-  display_name: "Implement Approved"
-  short_description: "Implement a human-approved design"
-  default_prompt: "Use $implement-approved with the exact human-approved design or concise approved implementation contract, without redesigning or publishing."
-policy:
-  allow_implicit_invocation: false

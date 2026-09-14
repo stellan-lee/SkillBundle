@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "render_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "criteria_version": "1",
+  "reviewer": "deck_visual_reviewer",
+  "review_kind": "independent",
+  "invocation_id": null,
+  "verdict": "blocked",
+  "reviewed_pages": [],
+  "whole_montage_reviewed": false,
+  "checks": [
+    {
+      "id": "scope",
+      "status": "skipped",
+      "evidence": "Not reviewed yet."
+    },
+    {
+      "id": "visual",
+      "status": "skipped",
+      "evidence": "No final images inspected yet."
+    },
+    {
+      "id": "data",
+      "status": "not_applicable",
+      "evidence": "Set according to current brief."
+    }
+  ],
+  "issues": [],
+  "limitations": [
+    "Template only; must be replaced by actual review."
+  ],
+  "brief_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

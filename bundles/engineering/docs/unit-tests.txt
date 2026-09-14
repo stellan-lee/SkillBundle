@@ -1,0 +1,53 @@
+test_backup_symlink_refused (test_bundle.BundleTests.test_backup_symlink_refused) ... ok
+test_backups_written_before_mutation (test_bundle.BundleTests.test_backups_written_before_mutation) ... ok
+test_changed_original_backup_refused (test_bundle.BundleTests.test_changed_original_backup_refused) ... ok
+test_config_warning_without_mutation (test_bundle.BundleTests.test_config_warning_without_mutation) ... ok
+test_conflict_requires_replace (test_bundle.BundleTests.test_conflict_requires_replace) ... ok
+test_corrupt_state_refused (test_bundle.BundleTests.test_corrupt_state_refused) ... ok
+test_custom_codex_home (test_bundle.BundleTests.test_custom_codex_home) ... ok
+test_empty_original_skill_subdirectory_preserved (test_bundle.BundleTests.test_empty_original_skill_subdirectory_preserved) ... ok
+test_failed_install_state_write_rolls_back_all_owned_bytes (test_bundle.BundleTests.test_failed_install_state_write_rolls_back_all_owned_bytes) ... ok
+test_failed_uninstall_rolls_back_deleted_items (test_bundle.BundleTests.test_failed_uninstall_rolls_back_deleted_items) ... ok
+test_failed_update_rolls_back_version_and_all_files (test_bundle.BundleTests.test_failed_update_rolls_back_version_and_all_files) ... ok
+test_fresh_dry_run_writes_nothing (test_bundle.BundleTests.test_fresh_dry_run_writes_nothing) ... ok
+test_idempotent_install_does_not_create_another_backup (test_bundle.BundleTests.test_idempotent_install_does_not_create_another_backup) ... ok
+test_identical_preexisting_file_is_restored_not_deleted (test_bundle.BundleTests.test_identical_preexisting_file_is_restored_not_deleted) ... ok
+test_install_native_targets_and_no_config_writes (test_bundle.BundleTests.test_install_native_targets_and_no_config_writes) ... ok
+test_installed_manager_cannot_update_without_release (test_bundle.BundleTests.test_installed_manager_cannot_update_without_release) ... ok
+test_installer_lock_prevents_overlapping_operations (test_bundle.BundleTests.test_installer_lock_prevents_overlapping_operations) ... ok
+test_legacy_duplicate_label_refused (test_bundle.BundleTests.test_legacy_duplicate_label_refused) ... ok
+test_legacy_failed_migration_rolls_back (test_bundle.BundleTests.test_legacy_failed_migration_rolls_back) ... ok
+test_legacy_migration_removes_router_and_state (test_bundle.BundleTests.test_legacy_migration_removes_router_and_state) ... ok
+test_legacy_original_survives_migration_and_uninstall (test_bundle.BundleTests.test_legacy_original_survives_migration_and_uninstall) ... ok
+test_legacy_unknown_path_refused (test_bundle.BundleTests.test_legacy_unknown_path_refused) ... ok
+test_legacy_without_state_does_not_guess (test_bundle.BundleTests.test_legacy_without_state_does_not_guess) ... ok
+test_managed_file_symlink_refused (test_bundle.BundleTests.test_managed_file_symlink_refused) ... ok
+test_missing_managed_item_still_restores_original (test_bundle.BundleTests.test_missing_managed_item_still_restores_original) ... ok
+test_missing_original_backup_refused (test_bundle.BundleTests.test_missing_original_backup_refused) ... ok
+test_native_defaults_and_deep_variants (test_bundle.BundleTests.test_native_defaults_and_deep_variants) ... ok
+test_new_role_conflict_during_migration_requires_replace (test_bundle.BundleTests.test_new_role_conflict_during_migration_requires_replace) ... ok
+test_noop_update (test_bundle.BundleTests.test_noop_update) ... ok
+test_out_of_backup_restore_path_refused (test_bundle.BundleTests.test_out_of_backup_restore_path_refused) ... ok
+test_parent_symlink_refused (test_bundle.BundleTests.test_parent_symlink_refused) ... ok
+test_permission_modes_preserved_when_restoring_original (test_bundle.BundleTests.test_permission_modes_preserved_when_restoring_original) ... ok
+test_replace_then_uninstall_restores_original (test_bundle.BundleTests.test_replace_then_uninstall_restores_original) ... ok
+test_source_role_symlink_refused (test_bundle.BundleTests.test_source_role_symlink_refused) ... ok
+test_state_target_path_tampering_refused (test_bundle.BundleTests.test_state_target_path_tampering_refused) ... ok
+test_static_validation (test_bundle.BundleTests.test_static_validation) ... ok
+test_status_and_uninstall_from_installed_manager (test_bundle.BundleTests.test_status_and_uninstall_from_installed_manager) ... ok
+test_status_reports_modified_missing_and_configured_models (test_bundle.BundleTests.test_status_reports_modified_missing_and_configured_models) ... ok
+test_target_scope_repo (test_bundle.BundleTests.test_target_scope_repo) ... ok
+test_uninstall_backs_up_local_modification (test_bundle.BundleTests.test_uninstall_backs_up_local_modification) ... ok
+test_uninstall_dry_run_does_not_change_any_bytes (test_bundle.BundleTests.test_uninstall_dry_run_does_not_change_any_bytes) ... ok
+test_uninstall_without_state_does_not_guess_ownership (test_bundle.BundleTests.test_uninstall_without_state_does_not_guess_ownership) ... ok
+test_unknown_managed_item_refused (test_bundle.BundleTests.test_unknown_managed_item_refused) ... ok
+test_unrelated_files_left_untouched (test_bundle.BundleTests.test_unrelated_files_left_untouched) ... ok
+test_update_backs_up_local_role_edit (test_bundle.BundleTests.test_update_backs_up_local_role_edit) ... ok
+test_update_dry_run_does_not_change_any_bytes (test_bundle.BundleTests.test_update_dry_run_does_not_change_any_bytes) ... ok
+test_update_preserves_original_across_versions (test_bundle.BundleTests.test_update_preserves_original_across_versions) ... ok
+test_update_without_state_does_not_claim_existing_files (test_bundle.BundleTests.test_update_without_state_does_not_claim_existing_files) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 1.947s
+
+OK

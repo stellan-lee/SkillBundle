@@ -1,0 +1,36 @@
+{
+  "source_name": "多点智慧能效_CSS_客户主讲_v10(4).pptx",
+  "source_sha256": "e7737b880d7738377da6a006edf879c9bd4b4e1022fb85863d821c404424a46b",
+  "rights": "User-provided private reference; do not redistribute or use branding in unrelated output.",
+  "selection": "Accepted product-demo expression from this conversation; no full PPT or frontend source bundled.",
+  "images": [
+    {
+      "path": "weekly-review.png",
+      "physical_slide": 4,
+      "printed_page": 3,
+      "sha256": "76d9eb54c8299dcf5decb80da31cb6690f9600c371997ef42d76844b6e6de98f",
+      "status": "user-supplied rendered reference, not live application evidence"
+    },
+    {
+      "path": "time-analysis.png",
+      "physical_slide": 5,
+      "printed_page": 4,
+      "sha256": "aee882fbb717a3a7f01d586a4d06afc81db7eb1039987f96219a49489e311d98",
+      "status": "user-supplied rendered reference, not live application evidence"
+    },
+    {
+      "path": "before-after.png",
+      "physical_slide": 6,
+      "printed_page": 5,
+      "sha256": "f59d92761390eb2ab484875c547b4911fb1a93aa29ccfb4106c24c3f8c6bc924",
+      "status": "user-supplied rendered reference, not live application evidence"
+    },
+    {
+      "path": "summary-evidence.png",
+      "physical_slide": 7,
+      "printed_page": 6,
+      "sha256": "117970ee9a76873dff1c0b022cf73abe566d3c612f13db234655598e3f628593",
+      "status": "user-supplied rendered reference, not live application evidence"
+    }
+  ]
+}

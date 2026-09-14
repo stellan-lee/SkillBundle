@@ -1,0 +1,66 @@
+# SkillBundle v4 — Native-first
+
+[中文说明](README.zh-CN.md)
+
+```text
+$investigate Describe the problem or change
+approve
+$deliver-pr
+```
+
+Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
+
+## Install or update
+
+Requires Python 3.11+ for management only; standard library, no network installation. The workflows themselves require no Python router.
+
+```bash
+# First installation, from this extracted release:
+python3 scripts/manage.py install --user
+
+# Existing v3.1 or v4 installation, from the NEW release:
+python3 scripts/manage.py update --user --dry-run
+python3 scripts/manage.py update --user
+
+python3 scripts/manage.py status --user
+python3 scripts/manage.py uninstall --user --dry-run
+python3 scripts/manage.py uninstall --user
+```
+
+Use `--repo /absolute/project/root` instead of `--user` for project-scoped installation. Do not install both scopes without considering duplicate skill names. Add `--replace` to explicitly back up and replace conflicting unowned paths; ordinary updates of recorded bundle-owned paths already back them up.
+
+The installer does not modify `config.toml`, `AGENTS.md`, the main model, MCP or permission settings. Skills go to the native `.agents/skills` location; standalone role TOMLs go to `.codex/agents`. The user target respects `CODEX_HOME` for Codex files but keeps skills under `$HOME/.agents/skills`.
+
+The management-only directory `.codex/skillbundle` contains `manage.py`, `VERSION` and `state.json`. No workflow reads it. The installed manager supports status/uninstall even after deleting this release directory:
+
+```bash
+python3 ~/.codex/skillbundle/manage.py status --user
+python3 ~/.codex/skillbundle/manage.py uninstall --user
+```
+
+Updates are local release replacement, not downloads. Managed local edits, including customized models, are backed up and replaced. Uninstall backs up the current managed content and restores the original pre-bundle files when applicable. Keep backups until you no longer need those originals. Missing or changed original backups stop restoration safely.
+
+## Native model selection, without a custom router
+
+Each role file sets `model` and `model_reasoning_effort`. **Those values take precedence over explicit spawn values.** The parent selects a corresponding `_deep` role instead of trying to override a fixed role at spawn. Base responsibilities and permissions are identical between normal and deep variants. Models do not appear in the workflow skills.
+
+Base defaults: Terra/low for mapping, Luna/low for precise documentation lookup, Terra/medium for routine specialist work, Astra/medium for design and independent code review. Deep variants use Astra/high. These are initial bundle choices, not benchmark results. Model identifiers, role discovery and precedence references are in [sources.md](docs/sources.md).
+
+The optional `config/config.toml.example` contains only native global subagent settings. Merge keys into an existing `[agents]` table; never append a duplicate. `config/AGENTS.md.snippet` is optional and is not installed or needed for the two explicit workflows.
+
+## Workflow boundaries
+
+One parent owns scope, approval, integration and publication. Workers receive bounded assignments and do not recursively delegate. Roles are selected only when they supply missing evidence or a necessary result. Default to one writer per worktree. Freeze the candidate for validation and review. Independent reviewers do not fix their own findings. A changed candidate invalidates affected evidence.
+
+Investigation does not edit deliverable code. Delivery requires the current plan's explicit human approval and creates or updates Draft PRs only. No merge, deployment, release or destructive/history-rewriting Git actions. Required gate failures cannot be hidden by same-context self-review or model fallback.
+
+## Compatibility and verification
+
+Targets the current documented local Codex App / CLI / IDE custom-agent format, not a generic ChatGPT web plugin. No unverified minimum version or account model availability is promised. Restart/start a fresh task after changes. Check actual role discovery and runtime metadata using [runtime-smoke-test.md](docs/runtime-smoke-test.md).
+
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+```
+
+See [validation scope/results](docs/VALIDATION.md), [architecture](docs/architecture.md), [migration and recovery](docs/migration.zh-CN.md), and [behavioral evaluation cases](evals/cases.md). The manager backs up before changes and rolls back caught failures; it is not crash-atomic across directories and should not run alongside active bundle workflows or concurrent edits.

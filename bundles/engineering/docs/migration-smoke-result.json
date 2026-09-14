@@ -1,0 +1,10 @@
+{
+  "actual_v3_1_install": "PASS",
+  "v3_1_to_v4_dry_run_no_writes": "PASS",
+  "actual_v3_1_to_v4_migration": "PASS",
+  "old_local_edits_backed_up": "PASS",
+  "config_and_unrelated_files_preserved": "PASS",
+  "installed_manager_status": "PASS",
+  "installed_manager_uninstall_restores_pre_v3_original": "PASS",
+  "scope": "Actual provided v3.1 package in a disposable HOME, not the user machine; no Codex/model calls."
+}

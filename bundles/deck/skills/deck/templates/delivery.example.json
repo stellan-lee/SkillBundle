@@ -1,0 +1,15 @@
+{
+  "artifact": "output/deck.pptx",
+  "render_manifest": "renders/final/render.json",
+  "review_report": "review.json",
+  "cash_input": null,
+  "cash_output": null,
+  "regression_report": null,
+  "files": {
+    "pptx": "output/deck.pptx",
+    "pdf": "renders/final/deck.pdf",
+    "montage": "renders/final/montage.jpg"
+  },
+  "editability": "Native text/charts; UI screenshots are regenerated from supplied source.",
+  "capability_limits": []
+}

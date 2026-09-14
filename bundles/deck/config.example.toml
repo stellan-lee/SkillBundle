@@ -1,0 +1,6 @@
+# Optional: merge only into your existing config manually after checking conflicts.
+# Installer deliberately DOES NOT modify config.toml or AGENTS.md.
+# Current standalone agents under .codex/agents/*.toml need no per-role registration.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3

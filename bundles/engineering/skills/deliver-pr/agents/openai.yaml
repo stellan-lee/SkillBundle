@@ -1,0 +1,6 @@
+interface:
+  display_name: "Deliver PR"
+  short_description: "Deliver the approved plan to a Draft PR"
+  default_prompt: "Use $deliver-pr to implement the current approved plan, validate, independently review, correct in-scope defects, and create or update the task Draft PR. Resume existing work when appropriate."
+policy:
+  allow_implicit_invocation: false

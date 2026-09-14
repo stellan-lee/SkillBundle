@@ -1,6 +1,0 @@
-interface:
-  display_name: "Scope Guard"
-  short_description: "Minimize proposed designs before approval"
-  default_prompt: "Use $scope-guard to check this proposed design for material unrequired complexity or policy before human approval."
-policy:
-  allow_implicit_invocation: false

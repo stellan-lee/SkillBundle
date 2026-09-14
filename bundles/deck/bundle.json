@@ -1,0 +1,18 @@
+{
+  "name": "codex-deck-bundle",
+  "version": "1.0.0",
+  "entrypoints": [
+    "deck",
+    "deck-review"
+  ],
+  "agents": [
+    "deck_source_analyst",
+    "deck_experience_builder",
+    "deck_data_modeler",
+    "deck_visual_reviewer"
+  ],
+  "runtime": "none; optional local scripts/components inside deck skill",
+  "model_default": "inherit parent",
+  "private_reference_assets": true,
+  "minimum_installer_python": "3.11"
+}

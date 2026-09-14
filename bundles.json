@@ -1,0 +1,12 @@
+{
+  "engineering": {
+    "path": "bundles/engineering",
+    "adapter": "engineering",
+    "description": "Investigate changes and deliver approved work through a draft PR"
+  },
+  "deck": {
+    "path": "bundles/deck",
+    "adapter": "deck",
+    "description": "Create and review customer presentations"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "slides": [
+    {
+      "id": "product.weekly-review",
+      "physical_index": 1,
+      "printed_label": "03",
+      "title": "围绕问题，直接开始分析",
+      "audience_question": "助手替总部完成了什么工作？",
+      "takeaway": "一个问题得到有依据的比较，并能继续调查。",
+      "visual_type": "product_state",
+      "source_refs": [],
+      "data_ref": "data/demo.json",
+      "primary_action": "查看发生时段",
+      "evidence_entry": "查看事件记录",
+      "screen_copy": [],
+      "notes": "Provide readable provenance and actual prototype status.",
+      "disclosure": "simulated_prototype",
+      "asset_refs": [],
+      "locked": false
+    }
+  ]
+}

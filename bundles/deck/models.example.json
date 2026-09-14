@@ -1,0 +1,15 @@
+{
+  "_note": "Optional installer policy. Omitted model inherits your available model. Set actual accessible model IDs locally; no model is installed by this bundle.",
+  "deck_source_analyst": {
+    "model_reasoning_effort": "medium"
+  },
+  "deck_experience_builder": {
+    "model_reasoning_effort": "high"
+  },
+  "deck_data_modeler": {
+    "model_reasoning_effort": "high"
+  },
+  "deck_visual_reviewer": {
+    "model_reasoning_effort": "high"
+  }
+}
