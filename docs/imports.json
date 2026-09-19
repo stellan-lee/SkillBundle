@@ -10,5 +10,11 @@
     "archive": "codex-deck-bundle-v1.0.0.zip",
     "sha256": "2f9af3a9eac0288b1d26c710ce29bb99f37b018f186fe8b250b1331a6f71b905",
     "files": 76
+  },
+  {
+    "collection": "engineering",
+    "archive": "create-deviceshifu.zip",
+    "sha256": "0bdd3501a613d8875c3388e9c3fe40acaf447041c9d9491fe387026092693778",
+    "files": 11
   }
 ]

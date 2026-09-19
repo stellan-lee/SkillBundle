@@ -31,7 +31,8 @@ BASE_ROLES = (
 )
 DEEP_ROLES = tuple(name + '_deep' for name in BASE_ROLES if name not in ('repo_mapper', 'docs_checker'))
 ROLES = BASE_ROLES + DEEP_ROLES
-SKILLS = ('investigate', 'deliver-pr')
+WORKFLOW_SKILLS = ('investigate', 'deliver-pr')
+SKILLS = WORKFLOW_SKILLS + ('create-deviceshifu',)
 BUNDLE = 'skillbundle'
 SCHEMA = 4
 

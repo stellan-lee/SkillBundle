@@ -50,7 +50,7 @@ class CommandTests(unittest.TestCase):
         result = subprocess.run([str(self.command), "list"], cwd=self.root, env=self.env,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in ("engineering 4.0.0", "deck 1.0.0", "investigate", "deliver-pr", "deck-review"):
+        for name in ("engineering 4.1.0", "deck 1.0.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
             self.assertIn(name, result.stdout)
         self.assertNotIn("engineering", self.call("list", "deck").stdout)
         self.assertIn("--project", self.call("--help").stdout)
@@ -84,7 +84,7 @@ class CommandTests(unittest.TestCase):
         self.project_call("install", "all", "--dry-run")
         self.assertEqual(snapshot(self.root), before)
         self.project_call("install")
-        for skill in ("investigate", "deliver-pr", "deck", "deck-review"):
+        for skill in ("investigate", "deliver-pr", "create-deviceshifu", "deck", "deck-review"):
             self.assertTrue((self.project / f".agents/skills/{skill}/SKILL.md").is_file())
         self.assertEqual(len(list((self.project / ".codex/agents").glob("*.toml"))), 22)
         self.assertTrue((self.project / ".agents/skills/deck/assets/reference/before-after.png").is_file())
@@ -100,12 +100,46 @@ class CommandTests(unittest.TestCase):
         self.assertIn('"managed_files"', status.stdout)
         self.project_call("update")
         self.project_call("uninstall")
-        for skill in ("investigate", "deliver-pr", "deck", "deck-review"):
+        for skill in ("investigate", "deliver-pr", "create-deviceshifu", "deck", "deck-review"):
             self.assertFalse((self.project / f".agents/skills/{skill}").exists())
         self.assertEqual(other.read_text(), "Keep me")
         self.assertEqual(config.read_text(), 'model = "personal-model"\n')
         self.assertEqual(instructions.read_text(), "My instructions\n")
         self.assertIn("NOT_INSTALLED", self.project_call("status").stdout)
+
+    def test_upgrade_adds_deviceshifu_and_preserves_unowned_conflicts(self):
+        previous = self.root / "engineering 4.0.0"
+        shutil.copytree(ROOT / "bundles/engineering", previous)
+        shutil.rmtree(previous / "skills/create-deviceshifu")
+        (previous / "VERSION").write_text("4.0.0\n")
+        manager = previous / "scripts/manage.py"
+        manager.write_text(manager.read_text().replace(
+            "SKILLS = WORKFLOW_SKILLS + ('create-deviceshifu',)",
+            "SKILLS = WORKFLOW_SKILLS"))
+        result = subprocess.run(
+            [sys.executable, str(manager), "install", "--repo", str(self.project)],
+            env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        target = self.project / ".agents/skills/create-deviceshifu"
+        self.assertFalse(target.exists())
+        before = snapshot(self.project)
+        self.project_call("update", "engineering", "--dry-run")
+        self.assertEqual(snapshot(self.project), before)
+
+        target.mkdir()
+        (target / "SKILL.md").write_text("Unowned local skill\n")
+        before = snapshot(self.project)
+        self.project_call("update", "engineering", success=False)
+        self.assertEqual(snapshot(self.project), before)
+        shutil.rmtree(target)
+
+        self.project_call("update", "engineering")
+        self.assertEqual(snapshot(target), snapshot(
+            ROOT / "bundles/engineering/skills/create-deviceshifu"))
+        status = self.project_call("status", "engineering")
+        self.assertIn('"bundle_version": "4.1.0"', status.stdout)
+        self.project_call("uninstall", "engineering")
+        self.assertFalse(target.exists())
 
     def test_each_collection_is_independent(self):
         self.project_call("install", "engineering")
@@ -206,7 +240,7 @@ class CommandTests(unittest.TestCase):
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         self.command = checkout / "skills"
         self.project_call("install")
-        for collection, skill, version in (("engineering", "investigate", "4.0.1"),
+        for collection, skill, version in (("engineering", "investigate", "4.1.1"),
                                             ("deck", "deck", "1.0.1")):
             source = checkout / "bundles" / collection
             (source / "VERSION").write_text(version + "\n")
@@ -219,7 +253,7 @@ class CommandTests(unittest.TestCase):
             self.assertEqual((self.project / ".agents/skills" / skill / "revision-note.md").read_text(),
                              "New checkout content\n")
         status = self.project_call("status").stdout
-        self.assertIn("4.0.1", status)
+        self.assertIn("4.1.1", status)
         self.assertIn("1.0.1", status)
 
     def test_symlinked_target_rejected_without_writing_through_it(self):

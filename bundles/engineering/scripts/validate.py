@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 import tomllib
-from manage import BASE_ROLES, DEEP_ROLES, ROLES, SKILLS, package_payload
+from manage import BASE_ROLES, DEEP_ROLES, ROLES, SKILLS, WORKFLOW_SKILLS, package_payload
 
 
 def validate(root: Path) -> dict:
@@ -26,7 +26,7 @@ def validate(root: Path) -> dict:
     root = root.resolve()
     try:
         version, payload = package_payload(root)
-        check(len(payload) == 22, 'Expected two skills, 18 roles, manager and VERSION')
+        check(len(payload) == len(SKILLS) + len(ROLES) + 2, 'Expected registered skills, roles, manager and VERSION')
     except (OSError, ValueError, TypeError) as exc:
         errors.append(str(exc))
         version = 'unknown'
@@ -57,7 +57,7 @@ def validate(root: Path) -> dict:
         base = data.get(name.removesuffix('_deep'), {})
         check(deep.get('developer_instructions') == base.get('developer_instructions'), f'{name}: deep role must retain exact responsibility')
         check(deep.get('sandbox_mode') == base.get('sandbox_mode'), f'{name}: deep role must retain permissions')
-    check({p.name for p in (root/'skills').iterdir() if p.is_dir()} == set(SKILLS), 'Exactly two public workflow skills required')
+    check({p.name for p in (root/'skills').iterdir() if p.is_dir()} == set(SKILLS), 'Skill directories must match the registered skills')
     dispatches = []
     for name in SKILLS:
         directory = root/'skills'/name
@@ -76,11 +76,13 @@ def validate(root: Path) -> dict:
                 check(isinstance(value,str) and bool(value), f'{name}: invalid {key}')
             except ValueError:
                 check(False, f'{name}: invalid quoted metadata {key}')
-        dispatches.append((directory/'references/dispatch.md').read_bytes())
+        if name in WORKFLOW_SKILLS:
+            dispatches.append((directory/'references/dispatch.md').read_bytes())
         for path in directory.rglob('*.md'):
             t = path.read_text()
             check('gpt-' not in t, f'{path.relative_to(root)}: skill binds a model ID')
-            check('runtime.md' not in t and 'route.py' not in t and 'routing.toml' not in t, f'{path.relative_to(root)}: old runtime dependency')
+            if name in WORKFLOW_SKILLS:
+                check('runtime.md' not in t and 'route.py' not in t and 'routing.toml' not in t, f'{path.relative_to(root)}: old runtime dependency')
             for link in re.findall(r'\]\(([^\s)]+)\)',t):
                 if ':' in link or link.startswith('#'): continue
                 dest = (path.parent/link.split('#')[0]).resolve()

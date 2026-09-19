@@ -1,3 +1,42 @@
+# create-deviceshifu import validation
+
+Date: 2026-09-19. Scope: engineering 4.1.0 skill packaging and installer integration.
+Design: [create-deviceshifu import](design/create-deviceshifu-import.md).
+
+- Root CLI suite: 18 tests passed.
+- Engineering suite: 48 tests passed.
+- Engineering structural validator: 540 checks passed.
+- Skill-creator `quick_validate.py`: passed.
+- All 11 imported files match `create-deviceshifu.zip` byte-for-byte; archive SHA256
+  recorded in [imports.json](imports.json). Existing imported skill files are unchanged.
+- `./skills list` lists create-deviceshifu under engineering 4.1.0.
+- Final diff and whitespace check completed.
+
+The new regression constructs a previous two-skill release and verifies upgrade
+preview makes no changes, an unowned same-name skill blocks the update without
+mutation, a successful update installs the complete directory, and uninstall
+removes it. The existing lifecycle test now also checks the added skill on fresh
+installation and removal. One stale version assertion failed on the first run;
+it was corrected to match the updated fixture, and all 18 root tests then passed.
+
+Self-review covered manager registration and ownership, validator scoping, tests,
+version/catalog consistency, documentation links, and archive fidelity. Dispatch
+and removed-orchestration-runtime checks still apply to both existing workflows;
+all three skills receive metadata and self-contained reference checks. No
+independent reviewer was used and no unresolved findings remain in this scope.
+The referenced AGENTS.md rules files were absent from this checkout and from the
+parent AGENTS.md directory; the available instructions and CONTRIBUTING.md applied.
+
+All installation tests used temporary scopes. Personal installations were not
+modified. Live Codex discovery, device I/O, deployment, and the imported behavioral
+evaluations were not run. Deck sources were unchanged; the root integration suite
+covers collection coexistence, but the separate deck helper suite was not rerun.
+
+The following consolidation report is historical evidence from 2026-09-14; its
+archive-equality claims describe the repository before this import.
+
+---
+
 # Consolidation validation
 
 Date: 2026-09-14. Environment: macOS, Python 3.14.6.

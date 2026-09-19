@@ -8,7 +8,7 @@ management tools.
 
 | Collection | Version | Skills | Custom agents |
 | --- | --- | --- | --- |
-| [engineering](bundles/engineering/README.md) | 4.0.0 | `investigate`, `deliver-pr` | 18 |
+| [engineering](bundles/engineering/README.md) | 4.1.0 | `investigate`, `deliver-pr`, `create-deviceshifu` | 18 |
 | [deck](bundles/deck/README.md) | 1.0.0 | `deck`, `deck-review` | 4 |
 
 ## Quick start
@@ -35,8 +35,8 @@ invoke the script by its absolute path. `./skills --help` lists all options.
 The installer copies local files; it needs no network or third-party Python packages.
 The deck helpers have [separate optional dependencies](bundles/deck/skills/deck/scripts/README.md).
 Start a fresh Codex task after installation, then invoke `$investigate`, `$deliver-pr`,
-`$deck`, or `$deck-review` as appropriate. Installing files does not verify runtime
-agent discovery or model access.
+`$create-deviceshifu`, `$deck`, or `$deck-review` as appropriate. Installing files
+does not verify runtime agent discovery or model access.
 
 ## Update and uninstall
 
@@ -143,7 +143,7 @@ manager adapter.
 
 ## Content provenance
 
-The two supplied archives are the source of the bundled content. No repository-wide
+The supplied archives are the source of the bundled content. No repository-wide
 license has been assigned. The deck bundle includes four supplied reference images
 with a redistribution notice; retain their [provenance](bundles/deck/skills/deck/assets/reference/PROVENANCE.json)
 and the original bundle notice when maintaining this private collection.

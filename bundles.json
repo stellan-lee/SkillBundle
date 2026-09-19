@@ -2,7 +2,7 @@
   "engineering": {
     "path": "bundles/engineering",
     "adapter": "engineering",
-    "description": "Investigate changes and deliver approved work through a draft PR"
+    "description": "Investigate changes, deliver approved work through a draft PR, and implement deviceShifu adapters"
   },
   "deck": {
     "path": "bundles/deck",

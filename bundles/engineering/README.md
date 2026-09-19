@@ -8,7 +8,12 @@ approve
 $deliver-pr
 ```
 
-Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
+Two self-contained workflow skills, one deviceShifu implementation skill, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
+
+Use `$create-deviceshifu` to create, convert, or modify a Shifu-integrated device
+adapter. Its [skill instructions](skills/create-deviceshifu/SKILL.md), references,
+delivery template, and evaluation cases are included in engineering 4.1.0. It is
+invoked explicitly and does not require the investigate/deliver-pr workflow.
 
 ## Install or update
 
