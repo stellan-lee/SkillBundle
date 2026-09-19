@@ -1,0 +1,12 @@
+{
+  "deck-review": [
+    "deck_source_analyst",
+    "deck_visual_reviewer"
+  ],
+  "deck": [
+    "deck_data_modeler",
+    "deck_experience_builder",
+    "deck_source_analyst",
+    "deck_visual_reviewer"
+  ]
+}

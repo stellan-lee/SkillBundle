@@ -26,6 +26,20 @@ Start a fresh task and invoke `$create-deviceshifu` explicitly. See the
 [Chinese guide](skills/create-deviceshifu/README.zh-CN.md), and
 [evaluation cases](skills/create-deviceshifu/EVALS.md).
 
+## Interactive and individual selection
+
+This skill also appears in Skill mode when running `./skills install` from the
+repository root. Select it alone or alongside skills/subagents from other collections.
+The equivalent direct command is:
+
+```sh
+./skills install --mode skill --skill create-deviceshifu --user
+```
+
+Both entry points share the same ownership and backups. Repeat installs preserve
+already-managed content; use update to refresh it. This collection has no standalone
+subagents. Version 1.1.0 adds selection-aware status and lifecycle support.
+
 ## Existing engineering 4.1.0 installation
 
 Update engineering first, then install this collection, using the same scope:

@@ -50,7 +50,7 @@ class CommandTests(unittest.TestCase):
         result = subprocess.run([str(self.command), "list"], cwd=self.root, env=self.env,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in ("engineering 4.2.0", "deck 1.0.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
+        for name in ("engineering 4.3.0", "deck 1.1.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
             self.assertIn(name, result.stdout)
         self.assertNotIn("engineering", self.call("list", "deck").stdout)
         self.assertIn("--project", self.call("--help").stdout)
@@ -286,6 +286,7 @@ class CommandTests(unittest.TestCase):
         checkout = self.root / "real checkout copy"
         checkout.mkdir()
         shutil.copy2(ROOT / "skills", checkout / "skills")
+        shutil.copytree(ROOT / "skillbundle", checkout / "skillbundle")
         shutil.copy2(ROOT / "bundles.json", checkout / "bundles.json")
         shutil.copytree(ROOT / "bundles", checkout / "bundles",
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -320,6 +321,7 @@ class CommandTests(unittest.TestCase):
         checkout = self.root / "fixture checkout"
         checkout.mkdir()
         shutil.copy2(ROOT / "skills", checkout / "skills")
+        shutil.copytree(ROOT / "skillbundle", checkout / "skillbundle")
         shutil.copy2(ROOT / "bundles.json", checkout / "bundles.json")
         for name in ("engineering", "deck", "create-deviceshifu"):
             bundle = checkout / "bundles" / name

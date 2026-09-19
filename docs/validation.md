@@ -1,3 +1,91 @@
+# Interactive and selective installation validation
+
+Date: 2026-09-19. Scope: approved [interactive installation design](design/interactive-selective-installation.md),
+engineering 4.3.0, deck 1.1.0, and create-deviceshifu 1.1.0.
+
+## Final results
+
+| Check | Result |
+| --- | --- |
+| Root CLI/catalog/selection/terminal suite | 35 tests passed |
+| Engineering manager suite | 68 tests passed |
+| Deck full helper and manager suite | 49 tests passed |
+| Standalone deviceShifu manager suite | 16 tests passed |
+| Engineering structural validator | 467 checks passed |
+| Deck release checksums | All 76 recorded entries verified |
+| Original deviceShifu payload | All 11 files remain byte-identical to the ZIP |
+| Changed documentation links | 38 links verified |
+| Final whitespace check | Passed |
+
+**168 tests passed.** Root/engineering/standalone tests use standard-library Python.
+The deck suite ran with `.venv/bin/python` and its declared helper dependencies;
+these development dependencies are not installed by the skills command.
+
+## Interaction and lifecycle evidence
+
+The root suite exercises actual pseudo-terminals for curses and numbered frontends:
+single skill installation, multiple cross-collection skills, agents-only selection,
+bundle selection, search preserving hidden selections, Back, resizing, cancellation,
+EOF/SIGINT, and terminal restoration. Preview-only mode displays its no-write intent
+and leaves both the project and isolated home unchanged. Noninteractive requests
+with no selected bundle or items refuse rather than silently installing everything.
+
+A separate manual curses session selected investigate, deck-review, repo_mapper,
+and deck_visual_reviewer using multiple search filters. The preview listed exactly
+four items and absent companions. After confirmation, filesystem inspection found
+only the two chosen skill directories and two chosen agent TOMLs in the temporary
+project. Both managers recorded selected installation mode and item versions.
+
+Manager tests cover incremental additions, full-bundle expansion without overwriting
+managed edits, selected updates/removals, retained unselected ownership/originals,
+mixed item versions, deck model-policy isolation, old-state compatibility, symlink
+and conflict refusal, locking, backups, rollback, and final-item cleanup. The root
+suite also preserves multi-collection preflight and partial-failure reporting.
+
+## Independent review and corrections
+
+An independent read-only reviewer examined all three managers, their tests, the root
+entry point, catalog/selection/UI modules, registry, and companion metadata. Review
+finished with approval and no unresolved actionable findings. Findings corrected
+before the final checks were:
+
+- Implicit updates of partial engineering installations now retire old deviceShifu
+  ownership without reintroducing explicitly removed items.
+- Retirement of the final runtime item removes active state and removes or restores
+  management helpers through the existing transaction; original helpers and backups
+  remain recoverable.
+- Multi-bundle TUI option validation uses the exact selected collections, avoiding
+  acceptance of flags applicable only to an unselected bundle.
+- Missing owned deck agents report MISSING and appear in absent-companion notices.
+- An empty explicit bundle selection is rejected instead of defaulting to all.
+
+The reviewer independently reproduced the ownership transitions and option/companion
+cases in temporary scopes. Terminal behavior was checked through the implementation,
+tests, and the separate PTY executions above; the reviewer did not independently
+rerun all suites. Initial command-line worker startup failed because the installed
+CLI could not use its configured model; app-native workers completed the scoped work
+without changing models or upgrading the user's CLI.
+
+## Boundaries and provenance
+
+All mutating installation tests and the manual session used isolated temporary
+homes/projects. No personal skills or agents were installed, removed, or refreshed.
+Live Codex discovery, model access, and skill workflow execution were not tested.
+Companion notices report file availability, not runtime usability. Full-screen
+terminal coverage was on macOS; the numbered fallback and explicit CLI remain
+available where full-screen initialization is unavailable.
+
+Existing imported skill payloads and native agent definitions remain unchanged.
+The deck manager, release metadata, documentation, and checksum manifest changed;
+new installer tests and companion metadata were added. Historical archive hashes
+in imports.json are retained. Per-collection backups/rollback are not crash-atomic
+and do not provide one transaction across collections. Avoid concurrent edits or
+cross-collection operations against the same target.
+
+Reports below describe earlier releases and their validation, not this candidate.
+
+---
+
 # Standalone create-deviceshifu validation
 
 Date: 2026-09-19. Scope: independently installable create-deviceshifu 1.0.0 and

@@ -19,7 +19,7 @@ from those archives in the validation report.
 
 ## Test locally
 
-Root command and engineering tests use the Python 3.11+ standard library:
+Root command, standalone manager, and engineering tests use the Python 3.11+ standard library:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
@@ -44,7 +44,8 @@ intentional; do not weaken it to accommodate `/var` pointing at `/private/var`.
 
 The root tests isolate `HOME`, `CODEX_HOME`, and project paths. They exercise the
 public CLI from another working directory, including paths with spaces, and never
-write to real personal installations. They also inject a late manager failure to
+write to real personal installations. Terminal UI tests use isolated PTYs and never write into real user scopes.
+They also inject a late manager failure to
 check that partial completion is reported. No test claims live Codex discovery,
 model execution, or human-quality slide review.
 
@@ -60,6 +61,13 @@ add an explicit adapter to the root `skills` script and integration tests for it
 scope translation, option handling, non-mutating dry-run, and failure behavior.
 Managers must track ownership independently and never silently claim another
 collection's files. Keep selected collections' skill and agent names disjoint.
+
+Catalog metadata explicitly identifies each collection's agent directory and
+companion-agent metadata. New collections must support the selection contract or
+reject unsupported selections before writing. Skills include their complete local
+resources; skill-local `agents/openai.yaml` files are not standalone subagents.
+Keep selection rendering separate from operation planning and preserve one ownership
+record per collection for both bundle and individual installation modes.
 
 ## Review expectations
 

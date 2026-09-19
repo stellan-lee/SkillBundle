@@ -75,9 +75,11 @@ def validate_policy(policy):
     return clean
 
 
-def payload(policy):
+def payload(policy, selected=None):
+    selected = all_items() if selected is None else selected
     files={}
     for skill in SKILLS:
+        if 'skill:'+skill not in selected:continue
         source=BUNDLE/'skills'/skill
         if not (source/'SKILL.md').is_file():raise ValueError(f'Incomplete bundle: {skill}')
         for path in source.rglob('*'):
@@ -85,6 +87,7 @@ def payload(policy):
             if path.is_file() and '__pycache__' not in path.parts and path.suffix!='.pyc':
                 files['skills/'+path.relative_to(BUNDLE/'skills').as_posix()]=path.read_bytes()
     for name in NAMES:
+        if 'agent:'+name not in selected:continue
         raw=(BUNDLE/'agents'/(name+'.toml')).read_text(encoding='utf-8')
         prefix=''.join(f'{k} = {json.dumps(v)}\n' for k,v in policy.get(name,{}).items())
         data=(prefix+raw).encode(); parsed=tomllib.loads(data.decode())
@@ -98,6 +101,11 @@ def read_state(state_path,layout):
     if state_path.is_symlink():raise ValueError('State file cannot be a symlink.')
     state=load(state_path)
     if state.get('bundle_id')!='codex-deck-bundle' or state.get('layout')!=layout:raise ValueError('State ownership/layout mismatch.')
+    if state.get('installation_mode','full') not in ('full','selected'):
+        raise ValueError('Invalid installation mode.')
+    versions=state.get('item_versions',{})
+    if not isinstance(versions,dict) or any(key not in all_items() or not isinstance(value,str) for key,value in versions.items()):
+        raise ValueError('Invalid item version metadata.')
     for key,info in state.get('files',{}).items():
         target(layout,key)
         if not isinstance(info.get('sha256'),str):raise ValueError('Invalid state checksum.')
@@ -116,26 +124,66 @@ def locked(state_dir):
         lock.unlink(missing_ok=True)
 
 
+def all_items():
+    return {'skill:'+name for name in SKILLS} | {'agent:'+name for name in NAMES}
+
+
+def file_item(key):
+    parts=key.split('/')
+    return 'skill:'+parts[1] if parts[0]=='skills' else 'agent:'+Path(parts[1]).stem
+
+
+def selection(args):
+    chosen={'skill:'+name for name in (getattr(args,'skill',None) or [])}
+    chosen.update('agent:'+name for name in (getattr(args,'agent',None) or []))
+    unknown=chosen-all_items()
+    if unknown:raise ValueError('Unknown selected items: '+', '.join(sorted(unknown)))
+    return chosen
+
+
 def perform(args):
+    explicit=selection(args)
     layout=roots(args);state_dir=Path(layout['state']);state_path=state_dir/'state.json'
     if state_dir.is_symlink():raise ValueError('State directory cannot be a symlink.')
     state=read_state(state_path,layout)
+    owned=state['files'] if state else {}
+    installed={file_item(key) for key in owned}
+    versions={item:state.get('item_versions',{}).get(item,state['version']) for item in installed} if state else {}
+    mode=state.get('installation_mode','full') if state else 'selected'
     if args.command=='status':
-        if not state:print('Not installed.');return 0
         changed=[];missing=[]
-        for key,meta in state['files'].items():
+        for key,meta in owned.items():
             path=target(layout,key)
             if not path.exists():missing.append(key)
             elif not path.is_file() or digest(path.read_bytes())!=meta['sha256']:changed.append(key)
-        print(json.dumps({'version':state['version'],'managed_files':len(state['files']),'modified':changed,'missing':missing,'layout':layout,'model_policy':state.get('model_policy',{})},ensure_ascii=False,indent=2));return 0
-    if args.command=='install' and state:raise ValueError('Already installed; use update.')
+        rows=[]
+        for item in sorted(explicit or all_items()):
+            if item not in installed:status='NOT_INSTALLED'
+            elif any(file_item(key)==item for key in missing):status='MISSING'
+            elif any(file_item(key)==item for key in changed):status='MODIFIED'
+            else:status='INSTALLED'
+            rows.append({'item':item,'status':status,'version':versions.get(item),'installation_mode':mode if state else None})
+        print(json.dumps({'version':state['version'] if state else None,'managed_files':len(owned),'modified':changed,'missing':missing,'layout':layout,'model_policy':state.get('model_policy',{}) if state else {},'installation_mode':mode if state else None,'items':rows},ensure_ascii=False,indent=2));return 0
     if args.command in ('update','uninstall') and not state:raise ValueError('No matching managed installation; refusing to guess paths.')
-    old=state['files'] if state else {}
-    policy=validate_policy(load(args.model_policy)) if args.model_policy else (state.get('model_policy',{}) if state else {})
-    new=payload(policy) if args.command!='uninstall' else {}
-    if not state:
-        for s in SKILLS:
-            directory=Path(layout['skills'])/s
+    selected=explicit or (installed if args.command=='uninstall' or (args.command=='update' and mode=='selected') else all_items())
+    if args.command in ('update','uninstall') and explicit-installed:
+        raise ValueError('Selected items are not installed: '+', '.join(sorted(explicit-installed)))
+    active=selected-installed if args.command=='install' else selected
+    old={key:meta for key,meta in owned.items() if file_item(key) in active}
+    policy=dict(state.get('model_policy',{})) if state else {}
+    if args.model_policy:
+        overrides=validate_policy(load(args.model_policy))
+        selected_agents={item.split(':',1)[1] for item in selected if item.startswith('agent:')}
+        if not selected_agents:raise ValueError('--model-policy requires selected agents.')
+        if set(overrides)-selected_agents:raise ValueError('Model policy contains unselected agents.')
+        for name in selected_agents:
+            if 'agent:'+name in active:
+                policy.pop(name,None)
+                if name in overrides:policy[name]=overrides[name]
+    new=payload(policy,active) if args.command!='uninstall' else {}
+    for item in active-installed:
+        if item.startswith('skill:'):
+            directory=Path(layout['skills'])/item.split(':',1)[1]
             if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
                 raise ValueError(f'Existing unowned skill directory: {directory}. Rename it or choose project scope; nothing was overwritten.')
     conflicts=[];operations=[]
@@ -153,6 +201,8 @@ def perform(args):
     plan={'operation':args.command,'version':(BUNDLE/'VERSION').read_text().strip(),'writes':sum(x[3] is not None for x in operations),'deletes':sum(x[3] is None for x in operations),'locally_modified':conflicts,'layout':layout,'dry_run':args.dry_run,'config_and_agents_md':'unchanged'}
     print(json.dumps(plan,ensure_ascii=False,indent=2))
     if args.dry_run:return 0
+    if args.command=='install' and not active and (explicit or mode=='full'):
+        print('Already installed; managed items left unchanged.');return 0
     with locked(state_dir):
         # Guard against a concurrent installer changing the state after planning.
         fresh=read_state(state_path,layout)
@@ -175,11 +225,18 @@ def perform(args):
                 if wanted is None:path.unlink(missing_ok=True)
                 else:atomic(path,wanted)
                 applied.append((path,current))
-            if args.command=='uninstall':
+            next_files={key:meta for key,meta in owned.items() if file_item(key) not in active}
+            next_files.update({key:{'sha256':digest(data)} for key,data in new.items()})
+            next_versions={item:version for item,version in versions.items() if item not in active}
+            if args.command!='uninstall':next_versions.update({item:plan['version'] for item in active})
+            for name in list(policy):
+                if 'agent:'+name not in next_versions:policy.pop(name)
+            next_mode=('selected' if explicit else mode) if args.command=='uninstall' else ('full' if args.command=='install' and not explicit else mode)
+            if not next_files:
                 state_path.unlink(missing_ok=True)
             else:
                 next_state={'bundle_id':'codex-deck-bundle','version':plan['version'],'layout':layout,'model_policy':policy,
-                            'files':{key:{'sha256':digest(data)} for key,data in new.items()},
+                            'files':next_files,'item_versions':next_versions,'installation_mode':next_mode,
                             'updated_at':datetime.now(timezone.utc).isoformat(),'last_backup':str(snapshot)}
                 atomic(state_path,json_bytes(next_state))
         except Exception:
@@ -191,6 +248,7 @@ def perform(args):
             raise
         if args.command=='uninstall':
             for s in SKILLS:
+                if 'skill:'+s not in active:continue
                 folder=Path(layout['skills'])/s
                 if folder.is_dir():
                     for d in sorted((p for p in folder.rglob('*') if p.is_dir()),key=lambda p:len(p.parts),reverse=True):
@@ -208,6 +266,8 @@ def main():
     p.add_argument('command',choices=['install','update','uninstall','status'])
     scope=p.add_mutually_exclusive_group(required=True);scope.add_argument('--user',action='store_true');scope.add_argument('--project')
     p.add_argument('--codex-home',help='Optional custom CODEX_HOME for --user installs; skills stay under ~/.agents/skills.')
+    p.add_argument('--skill',action='append',default=[])
+    p.add_argument('--agent',action='append',default=[])
     p.add_argument('--dry-run',action='store_true',help='Print plan; make no filesystem changes.')
     p.add_argument('--backup-modified',action='store_true',help='Explicitly allow replacing/removing locally edited managed files after backing them up.')
     p.add_argument('--model-policy',help='Optional per-role model/effort JSON. Existing policy is retained on update unless replaced.')

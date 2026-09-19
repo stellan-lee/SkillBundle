@@ -185,3 +185,19 @@ python3 scripts/manage.py uninstall --user
 - 私有参考只留在本地 Skill；没有打包完整客户 PPT、字体文件、密钥、模型凭证、node_modules 或浏览器。
 
 本次实际测试和没有测试的范围详见 [TEST_REPORT.md](TEST_REPORT.md)。本机首次使用的检查建议：用一个小 One Pager 跑通生成，再做一次只改标题的修订，确认 Codex 发现、权限与本机渲染均正常。
+
+## 按需选择安装（v1.1.0）
+
+在仓库根目录执行 `./skills install`，可以选择整个 deck 包，或只选择其中的
+Skills、Subagents。支持跨包多选，也支持非交互命令：
+
+```sh
+./skills install --mode skill --skill deck-review --agent deck_visual_reviewer --user
+./skills update --mode skill --skill deck-review --user
+./skills uninstall --mode skill --agent deck_visual_reviewer --user
+```
+
+只安装显式选择的条目，不自动安装其他 Agent。后续安装整包会补齐缺少条目，
+不会覆盖已有受管理内容；要刷新内容请用 update。部分安装的更新保持原选择，
+单项卸载不会删除其他条目。本地修改仍受 `--backup-modified` 保护。
+当前验证结果见 [仓库验证记录](../../docs/validation.md)。

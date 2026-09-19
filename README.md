@@ -8,67 +8,96 @@ engineering and deck install custom agents.
 
 | Collection | Version | Skills | Custom agents |
 | --- | --- | --- | --- |
-| [engineering](bundles/engineering/README.md) | 4.2.0 | `investigate`, `deliver-pr` | 18 |
-| [deck](bundles/deck/README.md) | 1.0.0 | `deck`, `deck-review` | 4 |
-| [create-deviceshifu](bundles/create-deviceshifu/README.md) | 1.0.0 | `create-deviceshifu` | 0 |
+| [engineering](bundles/engineering/README.md) | 4.3.0 | `investigate`, `deliver-pr` | 18 |
+| [deck](bundles/deck/README.md) | 1.1.0 | `deck`, `deck-review` | 4 |
+| [create-deviceshifu](bundles/create-deviceshifu/README.md) | 1.1.0 | `create-deviceshifu` | 0 |
 
-## Quick start
+## Interactive installation
 
-Requires **Python 3.11+**. Run these commands from this checkout:
+Requires **Python 3.11+**. From this checkout, run:
+
+```sh
+./skills install
+```
+
+Choose **Bundle mode** to select complete collections, or **Skill mode** to select
+individual skills and subagents from any collection. Use arrows and Space to select,
+Enter to advance, and Escape to go back or cancel. Press `/` to search, type a
+query, then Enter to return to selection; filtered-out choices stay selected. Then choose user/project scope and review the exact selection
+before confirming with `y`. Nothing is selected automatically.
+
+A selected skill includes its references, templates, helper scripts, and UI metadata.
+Standalone subagents are separate choices. If a skill references agents you have not
+selected or installed in that scope, the preview explains what is missing. You can
+add them or continue with just your chosen items; no dependency is installed silently.
+
+Scope may be supplied in advance with `./skills install --user` or
+`./skills install --project /absolute/project`. The full-screen UI has a numbered
+terminal fallback. Without an interactive terminal, use explicit commands below.
+The installer needs no network or third-party Python packages. Deck's optional
+helpers have [separate dependencies](bundles/deck/skills/deck/scripts/README.md).
+
+## Direct commands
+
+Install a whole bundle, or list and install individual items without a TUI:
 
 ```sh
 ./skills list
-./skills install create-deviceshifu --user
-./skills install engineering --user --dry-run
+./skills list --mode skill
 ./skills install engineering --user
 ./skills install deck --user
+./skills install create-deviceshifu --user
+./skills install all --user --dry-run
+
+./skills install --mode skill --skill investigate --skill deck-review --user
+./skills install --mode skill --agent repo_mapper --agent deck_visual_reviewer --user
+./skills install --mode skill --skill deck --agent deck_visual_reviewer --user
 ```
 
-Each install command selects only that collection. To install just the deviceShifu
-skill, use `./skills install create-deviceshifu --user`.
-
-Use `all` to manage all collections, for example on a fresh machine:
-
-```sh
-./skills install all --user
-./skills status all --user
-```
-
+Repeat `--skill` and `--agent` to select multiple items. A bundle name cannot be
+combined with individual selectors. Use `--dry-run` for a preview without changes.
+All commands support `--project PATH` instead of `--user`; choose the scope explicitly.
 Use `python3 skills ...` if direct execution is unavailable. From another directory,
-invoke the script by its absolute path. `./skills --help` lists all options.
+invoke the root command by its absolute path. Keep its accompanying Python modules
+in the checkout. `./skills --help` lists available options.
 
-The installer copies local files; it needs no network or third-party Python packages.
-The deck helpers have [separate optional dependencies](bundles/deck/skills/deck/scripts/README.md).
-Start a fresh Codex task after installation, then invoke `$investigate`, `$deliver-pr`,
-`$create-deviceshifu`, `$deck`, or `$deck-review` as appropriate. Installing files
-does not verify runtime agent discovery or model access.
+After installation, start a fresh Codex task and invoke the installed skill, such
+as `$investigate`, `$deck`, or `$create-deviceshifu`. Installed files do not establish
+live Codex discovery, agent/model access, or complete workflow capability.
 
-## Update and uninstall
+## Add, update, and uninstall
 
-After pulling the desired repository revision, update the local installation:
+Installation is additive. Installing another item keeps existing managed content
+unchanged. Installing a complete bundle after a partial install adds its missing
+items, including subagents. Use `update` to replace already-installed content with
+this checkout's version.
 
 ```sh
+./skills update --mode skill --skill investigate --user
+./skills uninstall --mode skill --agent repo_mapper --user
+./skills status --mode skill --user
+
 ./skills update engineering --user --dry-run
 ./skills update engineering --user
-./skills update deck --user
-./skills update create-deviceshifu --user
-./skills status all --user
-```
-
-`update` uses this checkout, never downloads a release, and requires an existing
-managed installation. Existing installs made by the supplied bundle managers remain
-compatible. Use `install` for a collection that is not installed yet.
-
-```sh
 ./skills uninstall deck --user --dry-run
 ./skills uninstall deck --user
 ```
 
-For `all`, every selected bundle must support the requested operation in its current
-state. For example, if only engineering is installed, install deck separately rather
-than using `install all`. Commands that change `all` preview every manager first and
-stop if any preview fails. Once writes start, each bundle has its own transaction;
-a later failure leaves earlier successful operations applied and reports them.
+Individual updates/removals affect only the named managed items. Updating a partial
+collection without selectors updates its installed selection; it does not expand it
+to the full bundle. Full-bundle installs continue to track the whole collection.
+Removing individual items makes the remaining installation partial. Status reports
+installation mode and item versions, including mixed versions after selective updates.
+
+`update` uses this checkout and never downloads a release. Every selected item must
+already be installed; use `install` to add missing items. A collection uninstall
+removes everything it owns, whether installed as a bundle or individually.
+
+Commands affecting several collections preflight all of them before any writes.
+Each collection then has its own transaction; a later runtime failure leaves earlier
+successful operations applied and identifies them. `update all` requires each
+collection to have an existing installation. Use individual commands for collections
+that are not installed yet.
 
 ### Migrating from engineering 4.1.0
 
@@ -150,6 +179,7 @@ for existing managed v3.1 installations.
 
 ```text
 skills                 Root executable command
+skillbundle/           Catalog, selection planning, and terminal UI
 bundles.json           Collection registry
 bundles/engineering/   Engineering sources, agents, tests, and docs
 bundles/deck/          Deck sources, agents, assets, tests, and docs
@@ -163,7 +193,8 @@ The original bundle management scripts stay inside each bundle; `./skills` provi
 the common interface. Adding a collection requires a registry entry and a compatible
 manager adapter.
 
-- [Approved design](docs/design/skill-monorepo.md)
+- [Interactive installation design](docs/design/interactive-selective-installation.md)
+- [Original consolidation design](docs/design/skill-monorepo.md)
 - [Current validation and review](docs/validation.md)
 - [Import provenance](docs/imports.json)
 - [Engineering Chinese guide](bundles/engineering/README.zh-CN.md)

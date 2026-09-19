@@ -241,6 +241,11 @@ def load_installation(layout: Layout) -> tuple[dict | None, bool]:
             if entry.get('destination') != str(slots[key]) or not valid_digest(entry.get('digest')):
                 raise ValueError(f'Invalid managed destination or digest: {key}')
             read_origin(layout, entry.get('origin'))
+        if current.get('installation_mode', 'full') not in ('full', 'selected'):
+            raise ValueError('Invalid installation mode')
+        versions = current.get('item_versions', {})
+        if not isinstance(versions, dict) or any(k not in managed or not isinstance(v, str) for k, v in versions.items()):
+            raise ValueError('Invalid item source versions')
         return current, False
     old = load_json(layout.legacy_state)
     if old is None:
@@ -412,10 +417,27 @@ are detected before replacement; run with active bundle workflows stopped.
         raise
 
 
+def selection_keys(skills=(), agents=()) -> set[str]:
+    keys = {'skill:' + name for name in skills} | {'agent:' + name for name in agents}
+    allowed = {'skill:' + name for name in SKILLS} | {'agent:' + name for name in ROLES}
+    if keys - allowed:
+        raise ValueError(f'Unknown selected items: {sorted(keys - allowed)}')
+    return keys
+
+
 def build_operation(action: str, *, source: Path, layout: Layout, replace: bool,
-                    dry_run: bool, home: Path) -> tuple[dict, dict, dict, Path | None]:
+                    dry_run: bool, home: Path, selected: set[str] | None = None) -> tuple[dict, dict, dict, Path | None]:
     state, legacy = load_installation(layout)
     owned = state['managed'] if state else {}
+    if selected and legacy:
+        raise ValueError('Selective operations require full bundle migration from v3.1 first.')
+    if selected and action in ('update', 'uninstall') and selected - owned.keys():
+        raise ValueError(f'Selected items are not installed: {sorted(selected - owned.keys())}')
+    mode = state.get('installation_mode', 'full') if state else 'selected'
+    if action == 'install' and not selected:
+        mode = 'full'
+    if action == 'uninstall' and selected:
+        mode = 'selected'
     slots = layout.slots()
     warnings = config_warnings(layout, home)
     result = {'action': action, 'status': 'DRY_RUN' if dry_run else action.upper(),
@@ -434,28 +456,53 @@ def build_operation(action: str, *, source: Path, layout: Layout, replace: bool,
         version, payload = state['version'], {}
     else:
         version, payload = package_payload(source)
+    if selected:
+        payload = {k: v for k, v in payload.items() if k in selected or k in ('manager', 'version')}
+    elif action == 'update' and mode == 'selected':
+        payload = {k: v for k, v in payload.items() if k in owned}
+    if action == 'update' and not selected and not any(':' in key for key in payload):
+        # Retiring the final runtime item also releases management metadata.
+        # The normal removal path restores any originals before dropping state.
+        payload = {}
     result['bundle_version'] = version
+    result['installation_mode'] = mode
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:10]
     backup = layout.backup_root / (action + '-' + stamp)
     desired: dict[str, tuple[Path, Snapshot | None]] = {}
-    new_managed = {}
+    new_managed = dict(owned)
+    item_versions = {k: state.get('item_versions', {}).get(k, state['version']) for k in owned} if state else {}
     before: dict[str, Snapshot | None] = {}
     # Existing ownership can be retired, but never follow arbitrary manifest paths.
-    keys = list(dict.fromkeys([*payload, *owned]))
+    if action == 'uninstall':
+        keys = [k for k in owned if not selected or k in selected]
+        remaining = set(owned) - set(keys) - {'manager', 'version'}
+        if not remaining:
+            keys = list(owned)
+    elif selected:
+        keys = list(payload)
+    else:
+        # Implicit updates reconcile retired ownership even for partial installs.
+        # Payload filtering above prevents expanding their installed selection.
+        keys = list(dict.fromkeys([*payload, *owned]))
     for key in keys:
         dest = slots[key]
         prior = snapshot(dest)
         before[key] = prior
         previous_entry = owned.get(key)
+        if action == 'install' and previous_entry is not None and not legacy and key not in ('manager', 'version'):
+            # Additive install preserves managed files, including local edits.
+            continue
         origin = previous_entry.get('origin') if previous_entry else None
         origin_data = read_origin(layout, origin)
         if key not in payload:
+            new_managed.pop(key, None)
+            item_versions.pop(key, None)
             data = origin_data
             op = 'RESTORE_ORIGINAL' if origin_data is not None else 'REMOVE'
         else:
             data = payload[key]
             differing = fingerprint(data) != fingerprint(prior)
-            if prior is not None and differing and (action == 'install' or key not in owned) and not replace:
+            if prior is not None and differing and key not in owned and not replace:
                 raise ValueError(f'Conflicting existing path: {dest}. Use --replace to back up and replace this exact bundle path.')
             if previous_entry is None and prior is not None:
                 # Preserve even an identical unowned pre-install file on uninstall.
@@ -466,6 +513,7 @@ def build_operation(action: str, *, source: Path, layout: Layout, replace: bool,
                 saved_origin = backup / 'origins' / key.replace(':', '-')
                 origin = {'path': str(saved_origin), 'digest': origin_data.digest()}
             new_managed[key] = {'destination': str(dest), 'digest': data.digest(), 'origin': origin}
+            item_versions[key] = version
             op = 'WRITE'
         desired[key] = (dest, data)
         if fingerprint(prior) != fingerprint(data):
@@ -478,16 +526,17 @@ def build_operation(action: str, *, source: Path, layout: Layout, replace: bool,
         result['changes'].append({'path': str(layout.legacy_state), 'operation': 'REMOVE'})
     old_state_snapshot = snapshot(layout.state)
     before['state'] = old_state_snapshot
-    if action == 'uninstall':
+    if not new_managed:
         new_state_snapshot = None
     else:
         new_state = {'schema': SCHEMA, 'bundle': BUNDLE, 'version': version,
                      'target': {'codex': str(layout.codex), 'skills': str(layout.skills)},
-                     'managed': new_managed}
+                     'managed': new_managed, 'installation_mode': mode,
+                     'item_versions': item_versions}
         new_state_snapshot = json_snapshot(new_state)
     desired['state'] = (layout.state, new_state_snapshot)
     if fingerprint(old_state_snapshot) != fingerprint(new_state_snapshot):
-        result['changes'].append({'path': str(layout.state), 'operation': 'REMOVE' if action == 'uninstall' else 'WRITE_STATE'})
+        result['changes'].append({'path': str(layout.state), 'operation': 'REMOVE' if new_state_snapshot is None else 'WRITE_STATE'})
     if not result['changes']:
         result['status'] = 'NO_CHANGE'
         return result, {}, {}, None
@@ -500,15 +549,17 @@ def build_operation(action: str, *, source: Path, layout: Layout, replace: bool,
     return result, desired, before, backup
 
 
-def status(layout: Layout, home: Path) -> dict:
+def status(layout: Layout, home: Path, selected: set[str] | None = None) -> dict:
     state, legacy = load_installation(layout)
     if state is None:
         return {'status': 'NOT_INSTALLED', 'warnings': config_warnings(layout, home)}
     rows = []
     for key, entry in state['managed'].items():
+        if selected and key not in selected:
+            continue
         data = snapshot(Path(entry['destination']))
         observed = 'MISSING' if data is None else ('LEGACY' if legacy else ('OK' if data.digest() == entry['digest'] else 'MODIFIED'))
-        row = {'item': key, 'path': entry['destination'], 'status': observed}
+        row = {'item': key, 'path': entry['destination'], 'status': observed, 'version': state.get('item_versions', {}).get(key, state['version'])}
         if key.startswith('agent:') and data is not None and data.kind == 'file':
             try:
                 cfg = tomllib.loads(data.files[''].decode())
@@ -517,21 +568,22 @@ def status(layout: Layout, home: Path) -> dict:
             except (ValueError, UnicodeError):
                 row['status'] = 'INVALID_TOML'
         rows.append(row)
-    return {'status': 'INSTALLED', 'bundle_version': state['version'], 'legacy_v3_1': legacy,
+    return {'status': 'INSTALLED', 'bundle_version': state['version'], 'legacy_v3_1': legacy, 'installation_mode': state.get('installation_mode', 'full'),
             'items': rows, 'warnings': config_warnings(layout, home),
             'note': 'Configured files only; this does not verify live Codex discovery, effective settings or model access.'}
 
 
 def run(action: str, *, source: Path, home: Path, repo: Path | None = None,
-        codex_home: Path | None = None, replace: bool = False, dry_run: bool = False) -> dict:
+        codex_home: Path | None = None, replace: bool = False, dry_run: bool = False, skills=(), agents=()) -> dict:
+    selected = selection_keys(skills, agents)
     layout = layout_for(home, repo, codex_home)
     if action == 'status':
-        return status(layout, home)
+        return status(layout, home, selected)
     if action not in ('install', 'update', 'uninstall'):
         raise ValueError(f'Unknown operation: {action}')
     def execute() -> dict:
         result, desired, before, backup = build_operation(action, source=source, layout=layout,
-                                                        replace=replace, dry_run=dry_run, home=home)
+                                                        replace=replace, dry_run=dry_run, home=home, selected=selected)
         copied_origins = result.pop('_copied_origins', {})
         if desired and not dry_run:
             assert backup is not None
@@ -543,7 +595,7 @@ def run(action: str, *, source: Path, home: Path, repo: Path | None = None,
                 assert data is not None
                 write_snapshot(Path(path), data)
             transact(layout, action, desired, before, backup)
-            if action == 'uninstall':
+            if not layout.state.exists():
                 try:
                     (layout.codex / 'skillbundle').rmdir()
                 except OSError:
@@ -553,7 +605,7 @@ def run(action: str, *, source: Path, home: Path, repo: Path | None = None,
     if dry_run:
         return execute()
     # A no-installation uninstall must not create a directory merely to obtain a lock.
-    if action == 'uninstall' and not layout.state.exists() and not layout.legacy_state.exists():
+    if action == 'uninstall' and not selected and not layout.state.exists() and not layout.legacy_state.exists():
         return {'action': action, 'status': 'NOT_INSTALLED', 'changes': []}
     with installation_lock(layout):
         return execute()
@@ -567,12 +619,14 @@ def main() -> int:
     targets.add_argument('--repo', type=Path, help='Use this existing project root instead of personal directories')
     parser.add_argument('--replace', action='store_true', help='Back up and replace conflicting paths during install or new-role adoption')
     parser.add_argument('--dry-run', action='store_true', help='Inspect planned changes without filesystem writes')
+    parser.add_argument('--skill', action='append', default=[])
+    parser.add_argument('--agent', action='append', default=[])
     args = parser.parse_args()
     home = Path.home()
     codex_home = Path(os.environ['CODEX_HOME']) if os.environ.get('CODEX_HOME') else None
     try:
         result = run(args.action, source=Path(__file__).resolve().parents[1], home=home,
-                     repo=args.repo, codex_home=codex_home, replace=args.replace, dry_run=args.dry_run)
+                     repo=args.repo, codex_home=codex_home, replace=args.replace, dry_run=args.dry_run, skills=args.skill, agents=args.agent)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:

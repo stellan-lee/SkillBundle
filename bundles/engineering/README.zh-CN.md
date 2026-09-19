@@ -19,6 +19,22 @@ v4.2.0 将 `create-deviceshifu` 移至[独立安装包](../create-deviceshifu/RE
 随后从仓库根目录运行 `./skills install create-deviceshifu --user` 单独安装。
 如果恢复了原件，请先将它移到其他位置，独立安装器不会覆盖未受其管理的目录。
 
+## 交互式与按需安装（v4.3.0）
+
+在仓库根目录运行 `./skills install`，选择整包模式或 Skill 模式。
+Skill 模式可跨包勾选一个或多个 Skills、Subagents，只安装所选项。
+也可直接运行：
+
+```sh
+./skills install --mode skill --skill investigate --agent repo_mapper --user
+./skills update --mode skill --skill investigate --user
+./skills uninstall --mode skill --agent repo_mapper --user
+```
+
+安装其他条目不会改动已有受管理内容；之后安装 engineering 整包会补齐缺少的条目。
+对部分安装执行 update 只更新已安装的选择，不自动补齐整包。
+预览会提示工作流引用但未选择的 Agent，不会偷偷安装。旧安装默认保持整包语义。
+
 ## 相比 v3.1 的变化
 
 移除了运行时必需的 `routing.toml`、`route.py`、支持目录绑定和外部 WORKER-CONTRACT 文件。现在两个 Skills 自带全部方法引用，角色 TOML 自带模型、推理强度与稳定职责。

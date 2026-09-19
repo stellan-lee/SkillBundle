@@ -10,7 +10,7 @@ $deliver-pr
 
 Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
 
-Engineering 4.2.0 contains only `investigate` and `deliver-pr`. The deviceShifu
+Engineering 4.3.0 contains only `investigate` and `deliver-pr`. The deviceShifu
 skill is now an [independent collection](../create-deviceshifu/README.md).
 If upgrading from engineering 4.1.0, its managed deviceShifu copy is backed up and
 removed (or its pre-bundle original restored). Then install the standalone collection
@@ -45,6 +45,23 @@ python3 ~/.codex/skillbundle/manage.py uninstall --user
 ```
 
 Updates are local release replacement, not downloads. Managed local edits, including customized models, are backed up and replaced. Uninstall backs up the current managed content and restores the original pre-bundle files when applicable. Keep backups until you no longer need those originals. Missing or changed original backups stop restoration safely.
+
+## Individual skills and subagents
+
+From the repository root, run `./skills install` for the interactive selector, or:
+
+```sh
+./skills install --mode skill --skill investigate --agent repo_mapper --user
+./skills update --mode skill --skill investigate --user
+./skills uninstall --mode skill --agent repo_mapper --user
+```
+
+Only selected skills and agent TOMLs are installed. Workflow references to other
+agents are shown as companion notices; those agents are not implicitly installed.
+Installing `engineering` later fills in missing bundle items while preserving
+already-managed files. Updating a partial collection keeps its installed selection.
+Selective removal leaves all other items and their original-file recovery records
+intact. Existing installations made before this feature are treated as full bundles.
 
 ## Native model selection, without a custom router
 

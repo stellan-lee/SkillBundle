@@ -387,6 +387,273 @@ class BundleTests(unittest.TestCase):
         self.install()
         with self.assertRaises(ValueError):self.call('update',source=self.layout.codex)
 
+    def runtime_items(self):
+        return {k for k in self.load_state()['managed'] if ':' in k}
+
+    def test_selected_skill_installs_complete_directory_without_agents(self):
+        self.install(skills=['investigate'])
+        self.assertEqual(self.runtime_items(), {'skill:investigate'})
+        self.assertFalse((self.layout.codex/'agents').exists())
+        self.assertEqual(m.snapshot(self.layout.skills/'investigate'), m.snapshot(ROOT/'skills/investigate'))
+        self.assertEqual(self.load_state()['installation_mode'], 'selected')
+
+    def test_selected_agent_incremental_addition_preserves_local_skill_and_entry(self):
+        self.install(skills=['investigate'])
+        prior = self.load_state()['managed']['skill:investigate']
+        p = self.layout.skills/'investigate/SKILL.md'
+        p.write_text('local edit')
+        self.install(agents=['repo_mapper'])
+        self.assertEqual(self.runtime_items(), {'skill:investigate', 'agent:repo_mapper'})
+        self.assertEqual(p.read_text(), 'local edit')
+        self.assertEqual(self.load_state()['managed']['skill:investigate'], prior)
+
+    def test_full_install_expands_partial_and_preserves_managed_edits(self):
+        self.install(agents=['repo_mapper'])
+        p = self.layout.slots()['agent:repo_mapper']
+        p.write_text('local edit')
+        self.install()
+        self.assertEqual(len(self.runtime_items()), len(m.SKILLS) + len(m.ROLES))
+        self.assertEqual(p.read_text(), 'local edit')
+        self.assertEqual(self.load_state()['installation_mode'], 'full')
+
+    def test_reinstall_selected_is_additive_even_with_new_release(self):
+        self.install(skills=['investigate'])
+        prior = self.load_state()['managed']['skill:investigate']
+        src = self.source_copy()
+        (src/'VERSION').write_text('4.4.0\n')
+        (src/'skills/investigate/SKILL.md').write_text((src/'skills/investigate/SKILL.md').read_text()+'\nNew text')
+        self.install(source=src, skills=['investigate'])
+        self.assertEqual(self.load_state()['managed']['skill:investigate'], prior)
+        row = next(r for r in self.call('status')['items'] if r['item']=='skill:investigate')
+        self.assertEqual(row['version'], (ROOT/'VERSION').read_text().strip())
+
+    def test_selected_update_preserves_other_original_and_reports_mixed_versions(self):
+        p = self.layout.slots()['agent:repo_mapper']
+        self.put(p, 'original')
+        self.install(skills=['investigate'], agents=['repo_mapper'], replace=True)
+        old = self.load_state()
+        self.put(p, 'edited local agent')
+        src = self.source_copy()
+        (src/'VERSION').write_text('4.4.0\n')
+        self.call('update', source=src, skills=['investigate'])
+        new = self.load_state()
+        self.assertEqual(old['managed']['agent:repo_mapper'], new['managed']['agent:repo_mapper'])
+        self.assertEqual(p.read_text(), 'edited local agent')
+        versions = {r['item']:r['version'] for r in self.call('status')['items']}
+        self.assertEqual(versions['skill:investigate'], '4.4.0')
+        self.assertEqual(versions['agent:repo_mapper'], old['version'])
+        self.call('uninstall', agents=['repo_mapper'])
+        self.assertEqual(p.read_text(), 'original')
+        self.assertEqual(self.runtime_items(), {'skill:investigate'})
+
+    def test_partial_update_without_selection_does_not_expand(self):
+        self.install(agents=['repo_mapper'])
+        self.call('update')
+        self.assertEqual(self.runtime_items(), {'agent:repo_mapper'})
+
+    def test_partial_uninstall_from_full_changes_intent(self):
+        self.install()
+        self.call('uninstall', skills=['investigate'])
+        self.call('update')
+        self.assertNotIn('skill:investigate', self.runtime_items())
+        self.assertEqual(self.load_state()['installation_mode'], 'selected')
+
+    def test_final_selected_uninstall_removes_helper_and_retains_backup(self):
+        self.install(agents=['repo_mapper'])
+        self.call('uninstall', agents=['repo_mapper'])
+        self.assertFalse(self.layout.state.exists())
+        self.assertFalse((self.layout.codex/'skillbundle/manage.py').exists())
+        self.assertTrue(self.layout.backup_root.is_dir())
+
+    def test_invalid_or_uninstalled_selection_is_refused_without_writes(self):
+        before = m.snapshot(self.home)
+        for action, kwargs in [('install', {'skills':['unknown']}), ('update', {'agents':['repo_mapper']}), ('uninstall', {'skills':['investigate']})]:
+            with self.subTest(action=action):
+                with self.assertRaises(ValueError):
+                    self.call(action, dry_run=True, **kwargs)
+                self.assertEqual(before, m.snapshot(self.home))
+        self.install(skills=['investigate'])
+        before = self.owned_snapshot()
+        with self.assertRaises(ValueError):
+            self.call('update', agents=['repo_mapper'])
+        self.assertEqual(before, self.owned_snapshot())
+
+    def test_selected_dry_run_and_rollback_preserve_unselected_items(self):
+        self.install(agents=['repo_mapper'])
+        before = self.owned_snapshot()
+        self.install(skills=['investigate'], dry_run=True)
+        self.assertEqual(before, self.owned_snapshot())
+        real = m.apply_snapshot
+        failed = False
+        def fail_state(path, data):
+            nonlocal failed
+            if path == self.layout.state and not failed:
+                failed = True
+                raise OSError('injected state failure')
+            return real(path, data)
+        with patch.object(m, 'apply_snapshot', side_effect=fail_state):
+            with self.assertRaises(OSError):
+                self.install(skills=['investigate'])
+        self.assertEqual(before, self.owned_snapshot())
+
+    def test_selective_legacy_migration_requires_full_operation(self):
+        self.make_legacy()
+        before = self.owned_snapshot()
+        with self.assertRaisesRegex(ValueError, 'full bundle migration'):
+            self.call('update', skills=['investigate'])
+        self.assertEqual(before, self.owned_snapshot())
+        self.call('update')
+        self.assertEqual(self.load_state()['installation_mode'], 'full')
+
+    def test_old_state_defaults_to_full_and_preserves_item_versions_on_partial_update(self):
+        self.install()
+        old = self.load_state()
+        old.pop('installation_mode')
+        old.pop('item_versions')
+        self.save_state(old)
+        src = self.source_copy()
+        (src/'VERSION').write_text('4.4.0\n')
+        self.call('update', source=src, agents=['repo_mapper'])
+        new = self.load_state()
+        self.assertEqual(new['installation_mode'], 'full')
+        self.assertEqual(new['managed']['skill:investigate'], old['managed']['skill:investigate'])
+        self.assertEqual(new['item_versions']['skill:investigate'], old['version'])
+
+    def test_selective_operations_preserve_retired_device_ownership(self):
+        self.install(skills=['investigate'])
+        p = self.layout.slots()['skill:create-deviceshifu']
+        self.put(p/'SKILL.md', 'old device skill')
+        old = self.load_state()
+        old['managed']['skill:create-deviceshifu'] = {'destination':str(p), 'digest':m.snapshot(p).digest(), 'origin':None}
+        self.save_state(old)
+        self.call('update', skills=['investigate'])
+        self.assertEqual(self.load_state()['managed']['skill:create-deviceshifu'], old['managed']['skill:create-deviceshifu'])
+        self.assertEqual((p/'SKILL.md').read_text(), 'old device skill')
+        # An implicit collection update also retires old partial ownership.
+        self.call('update')
+        self.assertFalse(p.exists())
+
+    def test_installed_helper_selective_uninstall_needs_no_release(self):
+        self.install(skills=['investigate'], agents=['repo_mapper'])
+        script = self.layout.codex/'skillbundle/manage.py'
+        result = subprocess.run([sys.executable, str(script), 'uninstall', '--user', '--agent', 'repo_mapper'], env={**os.environ,'HOME':str(self.home),'CODEX_HOME':str(self.layout.codex)}, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.runtime_items(), {'skill:investigate'})
+
+
+    def test_selective_conflict_and_symlink_guards(self):
+        target = self.layout.slots()['agent:repo_mapper']
+        self.put(target, 'unowned')
+        with self.assertRaises(ValueError):
+            self.install(agents=['repo_mapper'])
+        self.assertEqual(target.read_text(), 'unowned')
+        target.unlink()
+        original = self.home/'original'
+        original.write_text('preserve')
+        target.symlink_to(original)
+        with self.assertRaises(ValueError):
+            self.install(agents=['repo_mapper'], replace=True)
+        self.assertEqual(original.read_text(), 'preserve')
+        self.assertFalse(self.layout.state.exists())
+
+    def test_selective_project_and_custom_codex_scopes(self):
+        repo = self.home/'project with spaces'
+        repo.mkdir()
+        self.install(repo=repo, agents=['repo_mapper'])
+        project_layout = m.layout_for(self.home, repo=repo)
+        self.assertTrue(project_layout.slots()['agent:repo_mapper'].exists())
+        self.assertFalse(project_layout.skills.exists())
+        self.call('uninstall', repo=repo, agents=['repo_mapper'])
+        custom = self.home/'custom codex'
+        self.install(codex_home=custom, skills=['investigate'])
+        self.assertTrue((custom/'skillbundle/state.json').exists())
+        self.assertTrue((self.home/'.agents/skills/investigate').exists())
+        self.assertFalse((self.home/'.codex').exists())
+        self.call('uninstall', codex_home=custom, skills=['investigate'])
+
+    def test_partial_uninstall_preserves_other_entry_and_backups_exactly(self):
+        target = self.layout.slots()['agent:repo_mapper']
+        self.put(target, 'original')
+        self.install(skills=['investigate'], agents=['repo_mapper'], replace=True)
+        old = self.load_state()['managed']['agent:repo_mapper']
+        backup = Path(old['origin']['path'])
+        original = m.snapshot(backup)
+        target.write_text('user edited')
+        self.call('uninstall', skills=['investigate'])
+        self.assertEqual(old, self.load_state()['managed']['agent:repo_mapper'])
+        self.assertEqual(m.snapshot(backup), original)
+        self.assertEqual(target.read_text(), 'user edited')
+
+
+    def test_legacy_full_to_partial_update_releases_standalone_ownership(self):
+        self.install()
+        device = self.layout.slots()['skill:create-deviceshifu']
+        self.put(device/'SKILL.md', 'old bundled device skill')
+        old = self.load_state()
+        old['version'] = '4.1.0'
+        old.pop('installation_mode')
+        old.pop('item_versions')
+        old['managed']['skill:create-deviceshifu'] = {
+            'destination': str(device), 'digest': m.snapshot(device).digest(), 'origin': None}
+        self.save_state(old)
+        self.call('uninstall', agents=['repo_mapper'])
+        self.assertEqual(self.load_state()['installation_mode'], 'selected')
+        self.assertTrue(device.exists())
+        standalone = ROOT.parent/'create-deviceshifu/scripts/manage.py'
+        command = [sys.executable, str(standalone), 'install', '--user']
+        env = {**os.environ, 'HOME': str(self.home), 'CODEX_HOME': str(self.layout.codex)}
+        blocked = subprocess.run(command, env=env, capture_output=True, text=True)
+        self.assertNotEqual(blocked.returncode, 0)
+        self.call('update')
+        self.assertFalse(device.exists())
+        self.assertNotIn('skill:create-deviceshifu', self.runtime_items())
+        self.assertNotIn('agent:repo_mapper', self.runtime_items())
+        self.assertFalse(self.layout.slots()['agent:repo_mapper'].exists())
+        self.assertEqual(self.load_state()['installation_mode'], 'selected')
+        installed = subprocess.run(command, env=env, capture_output=True, text=True)
+        self.assertEqual(installed.returncode, 0, installed.stderr)
+        self.assertTrue((device/'SKILL.md').exists())
+
+
+    def leave_only_retired_device_owned(self, replace=False):
+        self.install(replace=replace)
+        device = self.layout.slots()['skill:create-deviceshifu']
+        self.put(device/'SKILL.md', 'old bundled device skill')
+        old = self.load_state()
+        old['version'] = '4.1.0'
+        old.pop('installation_mode')
+        old.pop('item_versions')
+        old['managed']['skill:create-deviceshifu'] = {
+            'destination': str(device), 'digest': m.snapshot(device).digest(), 'origin': None}
+        self.save_state(old)
+        self.call('uninstall', skills=m.SKILLS, agents=m.ROLES)
+        self.assertEqual(set(self.load_state()['managed']),
+                         {'skill:create-deviceshifu', 'manager', 'version'})
+        self.assertEqual(self.load_state()['installation_mode'], 'selected')
+        return device
+
+    def test_implicit_retirement_of_final_item_cleans_management_state(self):
+        device = self.leave_only_retired_device_owned()
+        self.call('update')
+        self.assertFalse(device.exists())
+        self.assertFalse(self.layout.state.exists())
+        self.assertFalse((self.layout.codex/'skillbundle').exists())
+        self.assertTrue(self.layout.backup_root.is_dir())
+        self.assertEqual(self.call('status')['status'], 'NOT_INSTALLED')
+
+    def test_final_implicit_retirement_restores_original_management_files(self):
+        slots = self.layout.slots()
+        self.put(slots['manager'], 'original manager')
+        self.put(slots['version'], 'original version')
+        device = self.leave_only_retired_device_owned(replace=True)
+        self.call('update')
+        self.assertFalse(device.exists())
+        self.assertFalse(self.layout.state.exists())
+        self.assertEqual(slots['manager'].read_text(), 'original manager')
+        self.assertEqual(slots['version'].read_text(), 'original version')
+        self.assertTrue(self.layout.backup_root.is_dir())
+        self.assertEqual(self.call('status')['status'], 'NOT_INSTALLED')
+
 
 if __name__=='__main__':
     unittest.main()

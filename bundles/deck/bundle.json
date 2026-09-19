@@ -1,6 +1,6 @@
 {
   "name": "codex-deck-bundle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entrypoints": [
     "deck",
     "deck-review"

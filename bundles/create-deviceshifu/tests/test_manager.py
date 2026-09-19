@@ -29,6 +29,47 @@ class ManagerTests(unittest.TestCase):
         args.update(kw)
         return m.perform(Namespace(**args))
 
+    def test_malformed_selection_metadata_refused(self):
+        self.run_action('install')
+        path = self.state_dir / 'state.json'
+        original = path.read_text()
+        for field, value in [('installation_mode', 'invalid'), ('item_versions', [])]:
+            state = json.loads(original)
+            state[field] = value
+            path.write_text(json.dumps(state))
+            with self.assertRaises(ValueError):
+                self.run_action('status')
+        path.write_text(original)
+
+    def test_selected_install_can_expand_without_losing_edits(self):
+        self.run_action('install', skill=['create-deviceshifu'])
+        self.assertEqual(self.run_action('status')['installation_mode'], 'selected')
+        (self.target / 'SKILL.md').write_text('local edits')
+        self.run_action('install', skill=['create-deviceshifu'])
+        self.run_action('install')
+        self.assertEqual((self.target / 'SKILL.md').read_text(), 'local edits')
+        self.assertEqual(self.run_action('status')['installation_mode'], 'full')
+
+    def test_unknown_selectors_never_write(self):
+        for selectors in ({'skill':['unknown']}, {'agent':['create-deviceshifu']}):
+            with self.assertRaisesRegex(ValueError, 'Unknown'):
+                self.run_action('install', **selectors)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_legacy_state_defaults_full(self):
+        self.run_action('install')
+        path = self.state_dir / 'state.json'
+        state = json.loads(path.read_text())
+        state.pop('installation_mode')
+        state.pop('item_versions')
+        state['version'] = '1.0.0'
+        path.write_text(json.dumps(state))
+        status = self.run_action('status')
+        self.assertEqual(status['installation_mode'], 'full')
+        self.assertEqual(status['items'][0]['version'], '1.0.0')
+        self.run_action('update', skill=['create-deviceshifu'])
+        self.assertEqual(self.run_action('status')['installation_mode'], 'full')
+
     def test_full_lifecycle_installs_only_this_skill(self):
         source = m.snapshot(ROOT / 'skills/create-deviceshifu')
         self.run_action('install')

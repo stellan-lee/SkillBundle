@@ -116,6 +116,11 @@ def read_state(path, target):
             or not isinstance(state.get('digest'), str)
             or not re.fullmatch(r'[0-9a-f]{64}', state['digest'])):
         raise ValueError('Invalid installation ownership/state')
+    if state.get('installation_mode','full') not in ('full','selected'):
+        raise ValueError('Invalid installation mode')
+    versions=state.get('item_versions',{})
+    if not isinstance(versions,dict) or any(key != 'skill:'+NAME or not isinstance(value,str) for key,value in versions.items()):
+        raise ValueError('Invalid item version metadata')
     return state
 
 
@@ -132,6 +137,10 @@ def check_engineering_ownership(codex):
 
 
 def plan(args):
+    skills=set(getattr(args,'skill',None) or [])
+    agents=set(getattr(args,'agent',None) or [])
+    if skills-{NAME} or agents:
+        raise ValueError('Unknown selected skill or agent')
     codex, target = roots(args)
     state_dir = codex / (NAME + '-bundle')
     reject_links(state_dir)
@@ -140,10 +149,17 @@ def plan(args):
     current = snapshot(target)
     changed = state is not None and digest(current) != state['digest']
     if args.command == 'status':
-        return {'status': 'NOT_INSTALLED' if state is None else ('MODIFIED' if changed else 'INSTALLED'),
-                'version': state['version'] if state else None, 'target': str(target)}, None
+        status='NOT_INSTALLED' if state is None else ('MODIFIED' if changed else 'INSTALLED')
+        version=state.get('item_versions',{}).get('skill:'+NAME,state['version']) if state else None
+        mode=state.get('installation_mode','full') if state else None
+        return {'status':status,'version':version,'target':str(target),'installation_mode':mode,
+                'items':[{'item':'skill:'+NAME,'status':status,'version':version,'installation_mode':mode}]}, None
     if args.command == 'install' and state is not None:
-        raise ValueError('Already installed; use update')
+        mode=state.get('installation_mode','full') if skills else 'full'
+        result={'operation':'install','version':state['version'],'target':str(target),
+                'dry_run':args.dry_run,'locally_modified':changed,'already_installed':True,
+                'installation_mode':mode}
+        return result,(state_dir,target,state,current,current)
     if args.command in ('update', 'uninstall') and state is None:
         raise ValueError('No managed installation; install first')
     if state is None and current is not None:
@@ -163,7 +179,8 @@ def plan(args):
         if content is None or not content.startswith(b'---\n') or f'\nname: {NAME}\n'.encode() not in content:
             raise ValueError('Invalid skill metadata')
     result = {'operation': args.command, 'version': version, 'target': str(target),
-              'dry_run': args.dry_run, 'locally_modified': changed}
+              'dry_run': args.dry_run, 'locally_modified': changed,
+              'installation_mode': ('selected' if skills else 'full') if state is None else state.get('installation_mode','full')}
     return result, (state_dir, target, state, current, payload)
 
 
@@ -189,6 +206,11 @@ def perform(args):
         fresh_result, fresh = plan(args)
         if fresh_result != result or fresh != prepared:
             raise ValueError('Installation changed after planning; retry')
+        if result.get('already_installed'):
+            if state.get('installation_mode','full') != result['installation_mode']:
+                updated=dict(state,installation_mode=result['installation_mode'])
+                write_json(state_dir / 'state.json',updated)
+            return result
         backup = state_dir / 'backups' / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex)
         reject_links(backup)
         backup.mkdir(parents=True)
@@ -204,7 +226,9 @@ def perform(args):
                 state_path.unlink()
             else:
                 write_json(state_path, {'schema': 1, 'bundle': NAME, 'version': result['version'],
-                                       'target': str(target), 'digest': digest(payload)})
+                                       'target': str(target), 'digest': digest(payload),
+                                       'installation_mode': result['installation_mode'],
+                                       'item_versions': {'skill:'+NAME:result['version']}})
         except Exception as original:
             try:
                 restore(target, current)
@@ -227,6 +251,8 @@ def main():
     scope.add_argument('--user', action='store_true')
     scope.add_argument('--project', type=Path)
     parser.add_argument('--codex-home', type=Path)
+    parser.add_argument('--skill', action='append', default=[])
+    parser.add_argument('--agent', action='append', default=[])
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--backup-modified', action='store_true')
     args = parser.parse_args()

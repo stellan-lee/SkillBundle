@@ -1,0 +1,42 @@
+{
+  "deliver-pr": [
+    "behavior_verifier",
+    "behavior_verifier_deep",
+    "code_reviewer",
+    "code_reviewer_deep",
+    "contract_analyst",
+    "contract_analyst_deep",
+    "designer",
+    "designer_deep",
+    "docs_checker",
+    "flow_tracer",
+    "flow_tracer_deep",
+    "implementer",
+    "implementer_deep",
+    "repo_mapper",
+    "scope_guard",
+    "scope_guard_deep",
+    "test_author",
+    "test_author_deep"
+  ],
+  "investigate": [
+    "behavior_verifier",
+    "behavior_verifier_deep",
+    "code_reviewer",
+    "code_reviewer_deep",
+    "contract_analyst",
+    "contract_analyst_deep",
+    "designer",
+    "designer_deep",
+    "docs_checker",
+    "flow_tracer",
+    "flow_tracer_deep",
+    "implementer",
+    "implementer_deep",
+    "repo_mapper",
+    "scope_guard",
+    "scope_guard_deep",
+    "test_author",
+    "test_author_deep"
+  ]
+}
