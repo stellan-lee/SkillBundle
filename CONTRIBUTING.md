@@ -2,7 +2,7 @@
 
 ## Change a collection
 
-1. Edit the source in `bundles/engineering/` or `bundles/deck/`. Installed copies are
+1. Edit the source in its `bundles/NAME/` collection. Installed copies are
    deployment targets, not the source of truth.
 2. Keep skill-relative links, assets, agent names, and metadata consistent.
 3. Bump the collection's `VERSION` when changing shipped behavior. Update the root
@@ -24,6 +24,7 @@ Root command and engineering tests use the Python 3.11+ standard library:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bundles/engineering/tests -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bundles/create-deviceshifu/tests -v
 PYTHONDONTWRITEBYTECODE=1 python3 bundles/engineering/scripts/validate.py
 ```
 
@@ -53,7 +54,7 @@ Place its complete source under `bundles/NAME/` with `VERSION`, `skills/`, and
 `scripts/manage.py`. Add an entry to `bundles.json` with `path`, `adapter`, and
 `description`. Names use lowercase letters, digits, and hyphens; `all` is reserved.
 
-The current adapters encode the supplied engineering and deck command contracts.
+The current adapters encode engineering, deck, and standalone skill command contracts.
 Reuse an adapter only if the new manager actually supports that contract. Otherwise,
 add an explicit adapter to the root `skills` script and integration tests for its
 scope translation, option handling, non-mutating dry-run, and failure behavior.

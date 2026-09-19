@@ -15,7 +15,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-ADAPTERS = {"engineering": "--repo", "deck": "--project"}
+ADAPTERS = {"engineering": "--repo", "deck": "--project", "skill": "--project"}
 
 
 def load_bundles(root: Path) -> dict:
@@ -58,7 +58,7 @@ def parser_for(registry: dict) -> argparse.ArgumentParser:
     parser.add_argument("--codex-home", type=Path, help="Override CODEX_HOME with --user; skills stay in ~/.agents/skills")
     parser.add_argument("--dry-run", action="store_true", help="Preview install/update/uninstall without writing files")
     parser.add_argument("--replace", action="store_true", help="Engineering only: back up and replace conflicting unowned paths")
-    parser.add_argument("--backup-modified", action="store_true", help="Deck only: back up and replace/remove locally edited managed files")
+    parser.add_argument("--backup-modified", action="store_true", help="Deck/standalone skills: back up and replace/remove locally edited managed files")
     parser.add_argument("--model-policy", type=Path, help="Deck only: model policy JSON for install/update (retained on update)")
     return parser
 
@@ -87,8 +87,10 @@ def validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace, reg
     adapters = {registry[name]["adapter"] for name in names}
     if args.replace and "engineering" not in adapters:
         parser.error("--replace requires the engineering adapter")
-    if (args.backup_modified or args.model_policy is not None) and "deck" not in adapters:
-        parser.error("--backup-modified and --model-policy require the deck adapter")
+    if args.backup_modified and not adapters.intersection({"deck", "skill"}):
+        parser.error("--backup-modified requires the deck or skill adapter")
+    if args.model_policy is not None and "deck" not in adapters:
+        parser.error("--model-policy requires the deck adapter")
     if args.model_policy is not None:
         args.model_policy = args.model_policy.expanduser().resolve()
         if not args.model_policy.is_file():
@@ -104,9 +106,9 @@ def manager_command(root: Path, entry: dict, args: argparse.Namespace, *, dry_ru
         command.append("--dry-run")
     if adapter == "engineering" and args.replace:
         command.append("--replace")
+    if adapter in ("deck", "skill") and args.backup_modified:
+        command.append("--backup-modified")
     if adapter == "deck":
-        if args.backup_modified:
-            command.append("--backup-modified")
         if args.model_policy is not None:
             command += ["--model-policy", str(args.model_policy)]
     return command

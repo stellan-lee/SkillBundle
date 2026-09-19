@@ -1,3 +1,48 @@
+# Standalone create-deviceshifu validation
+
+Date: 2026-09-19. Scope: independently installable create-deviceshifu 1.0.0 and
+engineering 4.2.0 migration. Design: [standalone collection](design/create-deviceshifu-standalone.md).
+
+- Root CLI suite: 21 tests passed.
+- Engineering suite: 48 tests passed; structural validator: 465 checks passed.
+- Standalone manager suite: 12 tests passed.
+- Skill-creator quick validation and self-contained Markdown links passed.
+- All 11 skill files remain byte-identical to the supplied ZIP at their new path,
+  `bundles/create-deviceshifu/skills/create-deviceshifu/`.
+- Changed documentation links and final whitespace checks passed.
+
+**81 tests passed.** Fresh standalone installation contains just this skill and
+no custom agents. Coverage includes project/user scopes, CODEX_HOME, direct and
+root manager commands, non-mutating previews, updates from changed checkout files,
+modified-file backup flags, unowned directories, symlink and ownership refusal,
+installer locking, rollback on injected state-write failure, and uninstall.
+
+Migration tests simulate engineering 4.1.0, verify that its ownership blocks the
+standalone install, preserve edited content in engineering backups, retire the old
+ownership, and install the standalone skill. Uninstalling engineering afterward
+leaves the standalone skill intact. A separate case verifies engineering restores
+an original pre-bundle skill and standalone installation refuses to overwrite it.
+All-collection preflight also refuses a conflict in the third collection before
+any collection writes.
+
+Self-review covered the new manager, CLI adapter, engineering retired-slot handling,
+regression cases, documentation, and archive fidelity. The retired slot permits
+cleanup of old state but is excluded from new engineering payloads. The standalone
+manager uses its own state, validates ownership and target paths, rejects symlinks,
+backs up complete directories, and restores prior content on caught failures.
+No independent agent review was used; no unresolved findings remain in this scope.
+Initial integration runs exposed fixture assumptions about two collections and
+links to the former skill location. Those were corrected before the passing runs.
+
+All installs were temporary. Personal installations were not changed. Live device
+behavior and Codex discovery were not tested. Deck sources were unchanged; the
+root suite exercised coexistence but the deck helper suite was not rerun. Backups
+and rollback are not crash-atomic, and cross-collection concurrent operations are
+unsupported. The import record retains its original engineering provenance and
+now records the current standalone location. Reports below are historical.
+
+---
+
 # create-deviceshifu import validation
 
 Date: 2026-09-19. Scope: engineering 4.1.0 skill packaging and installer integration.

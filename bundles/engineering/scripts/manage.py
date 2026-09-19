@@ -32,7 +32,9 @@ BASE_ROLES = (
 DEEP_ROLES = tuple(name + '_deep' for name in BASE_ROLES if name not in ('repo_mapper', 'docs_checker'))
 ROLES = BASE_ROLES + DEEP_ROLES
 WORKFLOW_SKILLS = ('investigate', 'deliver-pr')
-SKILLS = WORKFLOW_SKILLS + ('create-deviceshifu',)
+SKILLS = WORKFLOW_SKILLS
+# Recognize old ownership for retirement; never include these in a new payload.
+RETIRED_SKILLS = ('create-deviceshifu',)
 BUNDLE = 'skillbundle'
 SCHEMA = 4
 
@@ -163,7 +165,7 @@ class Layout:
 
     def slots(self) -> dict[str, Path]:
         return {
-            **{'skill:' + n: self.skills / n for n in SKILLS},
+            **{'skill:' + n: self.skills / n for n in SKILLS + RETIRED_SKILLS},
             **{'agent:' + n: self.codex / 'agents' / (n + '.toml') for n in ROLES},
             'manager': self.codex / 'skillbundle/manage.py',
             'version': self.codex / 'skillbundle/VERSION',

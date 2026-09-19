@@ -50,7 +50,7 @@ class CommandTests(unittest.TestCase):
         result = subprocess.run([str(self.command), "list"], cwd=self.root, env=self.env,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in ("engineering 4.1.0", "deck 1.0.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
+        for name in ("engineering 4.2.0", "deck 1.0.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
             self.assertIn(name, result.stdout)
         self.assertNotIn("engineering", self.call("list", "deck").stdout)
         self.assertIn("--project", self.call("--help").stdout)
@@ -61,6 +61,8 @@ class CommandTests(unittest.TestCase):
             ("install", "unknown", "--user"), ("install", "all"), ("install", "--user"),
             ("list", "--user"), ("status", "all", "--user", "--dry-run"),
             ("install", "deck", "--user", "--replace"),
+            ("install", "create-deviceshifu", "--user", "--replace"),
+            ("install", "create-deviceshifu", "--user", "--model-policy", self.root / "policy.json"),
             ("update", "engineering", "--user", "--backup-modified"),
             ("uninstall", "all", "--user", "--replace"),
             ("install", "all", "--user", "--unknown"),
@@ -107,43 +109,83 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(instructions.read_text(), "My instructions\n")
         self.assertIn("NOT_INSTALLED", self.project_call("status").stdout)
 
-    def test_upgrade_adds_deviceshifu_and_preserves_unowned_conflicts(self):
-        previous = self.root / "engineering 4.0.0"
+    def install_engineering_410(self, original=None):
+        previous = self.root / "engineering 4.1.0"
         shutil.copytree(ROOT / "bundles/engineering", previous)
-        shutil.rmtree(previous / "skills/create-deviceshifu")
-        (previous / "VERSION").write_text("4.0.0\n")
+        shutil.copytree(ROOT / "bundles/create-deviceshifu/skills/create-deviceshifu",
+                        previous / "skills/create-deviceshifu")
+        (previous / "VERSION").write_text("4.1.0\n")
         manager = previous / "scripts/manage.py"
         manager.write_text(manager.read_text().replace(
-            "SKILLS = WORKFLOW_SKILLS + ('create-deviceshifu',)",
-            "SKILLS = WORKFLOW_SKILLS"))
+            "SKILLS = WORKFLOW_SKILLS\n", "SKILLS = WORKFLOW_SKILLS + ('create-deviceshifu',)\n"
+        ).replace("RETIRED_SKILLS = ('create-deviceshifu',)", "RETIRED_SKILLS = ()"))
+        target = self.project / ".agents/skills/create-deviceshifu"
+        if original is not None:
+            target.mkdir(parents=True)
+            (target / "SKILL.md").write_text(original)
         result = subprocess.run(
-            [sys.executable, str(manager), "install", "--repo", str(self.project)],
+            [sys.executable, str(manager), "install", "--repo", str(self.project), "--replace"],
             env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         target = self.project / ".agents/skills/create-deviceshifu"
-        self.assertFalse(target.exists())
+        return target
+
+    def test_migrate_engineering_410_to_standalone_deviceshifu(self):
+        target = self.install_engineering_410()
+        (target / "local-notes.txt").write_text("keep my edits")
         before = snapshot(self.project)
+        self.project_call("install", "create-deviceshifu", success=False)
+        self.assertEqual(snapshot(self.project), before)
         self.project_call("update", "engineering", "--dry-run")
         self.assertEqual(snapshot(self.project), before)
-
-        target.mkdir()
-        (target / "SKILL.md").write_text("Unowned local skill\n")
-        before = snapshot(self.project)
-        self.project_call("update", "engineering", success=False)
-        self.assertEqual(snapshot(self.project), before)
-        shutil.rmtree(target)
-
         self.project_call("update", "engineering")
-        self.assertEqual(snapshot(target), snapshot(
-            ROOT / "bundles/engineering/skills/create-deviceshifu"))
-        status = self.project_call("status", "engineering")
-        self.assertIn('"bundle_version": "4.1.0"', status.stdout)
-        self.project_call("uninstall", "engineering")
         self.assertFalse(target.exists())
+        backups = self.project / ".codex/skillbundle-backups"
+        self.assertTrue(any(p.read_text() == "keep my edits" for p in backups.rglob("local-notes.txt")))
+        self.project_call("install", "create-deviceshifu")
+        self.assertEqual(snapshot(target), snapshot(
+            ROOT / "bundles/create-deviceshifu/skills/create-deviceshifu"))
+        # Engineering no longer owns this path and must never remove the new install.
+        self.project_call("uninstall", "engineering")
+        self.assertTrue((target / "SKILL.md").exists())
+        self.project_call("update", "create-deviceshifu")
+        self.project_call("uninstall", "create-deviceshifu")
+        self.assertFalse(target.exists())
+
+    def test_engineering_split_restores_original_and_refuses_takeover(self):
+        target = self.install_engineering_410(original="Original unowned skill")
+        self.project_call("update", "engineering")
+        self.assertEqual((target / "SKILL.md").read_text(), "Original unowned skill")
+        before = snapshot(self.project)
+        self.project_call("install", "create-deviceshifu", success=False)
+        self.assertEqual(snapshot(self.project), before)
+        self.project_call("uninstall", "engineering")
+        self.assertEqual((target / "SKILL.md").read_text(), "Original unowned skill")
+
+    def test_standalone_deviceshifu_installs_no_other_skills_or_agents(self):
+        self.project_call("install", "create-deviceshifu")
+        skill_root = self.project / ".agents/skills"
+        self.assertEqual([p.name for p in skill_root.iterdir()], ["create-deviceshifu"])
+        self.assertFalse((self.project / ".codex/agents").exists())
+        before = snapshot(self.project)
+        self.project_call("update", "create-deviceshifu", "--dry-run")
+        self.assertEqual(snapshot(self.project), before)
+        entry = skill_root / "create-deviceshifu/SKILL.md"
+        entry.write_text("My local edit")
+        before = snapshot(self.project)
+        self.project_call("update", "create-deviceshifu", success=False)
+        self.assertEqual(snapshot(self.project), before)
+        self.project_call("update", "create-deviceshifu", "--backup-modified")
+        self.assertEqual(entry.read_bytes(), (ROOT / "bundles/create-deviceshifu/skills/create-deviceshifu/SKILL.md").read_bytes())
+        backups = self.project / ".codex/create-deviceshifu-bundle/backups"
+        self.assertTrue(any(p.read_text() == "My local edit" for p in backups.rglob("SKILL.md")))
+        self.project_call("uninstall", "create-deviceshifu")
+        self.assertFalse((skill_root / "create-deviceshifu").exists())
 
     def test_each_collection_is_independent(self):
         self.project_call("install", "engineering")
         self.assertFalse((self.project / ".agents/skills/deck").exists())
+        self.assertFalse((self.project / ".agents/skills/create-deviceshifu").exists())
         engineering = snapshot(self.project / ".agents/skills/investigate")
         self.project_call("install", "deck")
         self.project_call("uninstall", "deck")
@@ -181,6 +223,15 @@ class CommandTests(unittest.TestCase):
         before = snapshot(self.root)
         result = self.project_call("install", success=False)
         self.assertIn("Preflight failed for deck", result.stderr)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_standalone_conflict_prevents_all_collection_writes(self):
+        target = self.project / ".agents/skills/create-deviceshifu"
+        target.mkdir(parents=True)
+        (target / "SKILL.md").write_text("Unowned skill")
+        before = snapshot(self.root)
+        result = self.project_call("install", success=False)
+        self.assertIn("Preflight failed for create-deviceshifu", result.stderr)
         self.assertEqual(snapshot(self.root), before)
 
     def test_update_requires_managed_state(self):
@@ -224,7 +275,7 @@ class CommandTests(unittest.TestCase):
         self.assertNotIn("test-model", (self.project / ".codex/agents/code_reviewer.toml").read_text())
 
     def test_original_manager_install_can_be_updated(self):
-        for collection, flag in (("engineering", "--repo"), ("deck", "--project")):
+        for collection, flag in (("engineering", "--repo"), ("deck", "--project"), ("create-deviceshifu", "--project")):
             result = subprocess.run([sys.executable, str(ROOT / "bundles" / collection / "scripts/manage.py"),
                                      "install", flag, str(self.project)], env=self.env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -240,8 +291,9 @@ class CommandTests(unittest.TestCase):
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         self.command = checkout / "skills"
         self.project_call("install")
-        for collection, skill, version in (("engineering", "investigate", "4.1.1"),
-                                            ("deck", "deck", "1.0.1")):
+        for collection, skill, version in (("engineering", "investigate", "4.2.1"),
+                                            ("deck", "deck", "1.0.1"),
+                                            ("create-deviceshifu", "create-deviceshifu", "1.0.1")):
             source = checkout / "bundles" / collection
             (source / "VERSION").write_text(version + "\n")
             (source / "skills" / skill / "revision-note.md").write_text("New checkout content\n")
@@ -249,11 +301,11 @@ class CommandTests(unittest.TestCase):
         self.project_call("update", "all", "--dry-run")
         self.assertEqual(snapshot(self.project), before)
         self.project_call("update")
-        for skill in ("investigate", "deck"):
+        for skill in ("investigate", "deck", "create-deviceshifu"):
             self.assertEqual((self.project / ".agents/skills" / skill / "revision-note.md").read_text(),
                              "New checkout content\n")
         status = self.project_call("status").stdout
-        self.assertIn("4.1.1", status)
+        self.assertIn("4.2.1", status)
         self.assertIn("1.0.1", status)
 
     def test_symlinked_target_rejected_without_writing_through_it(self):
@@ -269,7 +321,7 @@ class CommandTests(unittest.TestCase):
         checkout.mkdir()
         shutil.copy2(ROOT / "skills", checkout / "skills")
         shutil.copy2(ROOT / "bundles.json", checkout / "bundles.json")
-        for name in ("engineering", "deck"):
+        for name in ("engineering", "deck", "create-deviceshifu"):
             bundle = checkout / "bundles" / name
             (bundle / "scripts").mkdir(parents=True)
             (bundle / "VERSION").write_text("0.0.0")
@@ -298,6 +350,7 @@ class CommandTests(unittest.TestCase):
         result = self.project_call("status", success=False)
         self.assertIn("VISITED engineering", result.stdout)
         self.assertIn("VISITED deck", result.stdout)
+        self.assertIn("VISITED create-deviceshifu", result.stdout)
         self.assertIn("Status failed for: engineering, deck", result.stderr)
 
     def test_registry_rejects_missing_or_escaping_paths(self):

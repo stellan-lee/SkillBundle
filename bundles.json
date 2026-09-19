@@ -2,11 +2,16 @@
   "engineering": {
     "path": "bundles/engineering",
     "adapter": "engineering",
-    "description": "Investigate changes, deliver approved work through a draft PR, and implement deviceShifu adapters"
+    "description": "Investigate changes and deliver approved work through a draft PR"
   },
   "deck": {
     "path": "bundles/deck",
     "adapter": "deck",
     "description": "Create and review customer presentations"
+  },
+  "create-deviceshifu": {
+    "path": "bundles/create-deviceshifu",
+    "adapter": "skill",
+    "description": "Create, convert, or modify a Shifu-integrated device adapter"
   }
 }

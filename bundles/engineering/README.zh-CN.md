@@ -10,13 +10,14 @@ approve
 $deliver-pr
 ```
 
-2 个工作流 Skills，1 个 deviceShifu 实现 Skill；10 种专职 Subagents；8 个原生 `_deep` 加强配置。加强配置与原职责完全相同，只改变模型和推理强度，**不是额外八个阶段，也不是每次启动十八个 Agent**。
+2 个工作流 Skills；10 种专职 Subagents；8 个原生 `_deep` 加强配置。加强配置与原职责完全相同，只改变模型和推理强度，**不是额外八个阶段，也不是每次启动十八个 Agent**。
 
 指令和配置使用英文。适用于当前官方文档描述的**本地 Codex App / CLI / IDE**，不是 ChatGPT 网页通用插件。配置依据见 [官方来源](docs/sources.md)；未承诺一个未经实测的最低客户端版本。
 
-v4.1.0 新增 `$create-deviceshifu`，用于创建、转换或修改接入 Shifu 的设备适配器。
-显式调用即可使用，不依赖 investigate/deliver-pr 工作流；包含完整引用、交付模板和评测案例。
-详见 [Skill 说明](skills/create-deviceshifu/README.zh-CN.md)。
+v4.2.0 将 `create-deviceshifu` 移至[独立安装包](../create-deviceshifu/README.md)。
+从 v4.1.0 更新时，会备份并移除旧包管理的副本；如有安装前原件，则恢复原件。
+随后从仓库根目录运行 `./skills install create-deviceshifu --user` 单独安装。
+如果恢复了原件，请先将它移到其他位置，独立安装器不会覆盖未受其管理的目录。
 
 ## 相比 v3.1 的变化
 
@@ -94,14 +95,9 @@ python3 ~/.codex/skillbundle/manage.py uninstall --user
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── references/              自带全部方法，不跨目录引用支持文件
-├── deliver-pr/
-│   ├── SKILL.md
-│   ├── agents/openai.yaml
-│   └── references/
-└── create-deviceshifu/
+└── deliver-pr/
     ├── SKILL.md
     ├── agents/openai.yaml
-    ├── assets/
     └── references/
 
 ~/.codex/
