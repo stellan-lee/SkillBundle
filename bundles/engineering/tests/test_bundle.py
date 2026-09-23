@@ -147,7 +147,7 @@ class BundleTests(unittest.TestCase):
         self.install();p=self.layout.slots()['agent:implementer']
         self.put(p,'# local preference\nmodel="custom"\n')
         result=self.call('update')
-        self.assertIn('gpt-5.6-terra',p.read_text())
+        self.assertIn('gpt-6-sol',p.read_text())
         saved=Path(result['backup'])/'objects/agent-implementer'
         self.assertIn('local preference',saved.read_text())
 
@@ -254,7 +254,7 @@ class BundleTests(unittest.TestCase):
         p=self.layout.slots()['agent:implementer'];self.put(p,'before')
         self.install(replace=True);origin=Path(self.load_state()['managed']['agent:implementer']['origin']['path']);origin.write_text('changed')
         with self.assertRaises(ValueError):self.call('uninstall')
-        self.assertIn('gpt-5.6-terra',p.read_text())
+        self.assertIn('gpt-6-sol',p.read_text())
 
     def test_installer_lock_prevents_overlapping_operations(self):
         self.put(self.layout.codex/'skillbundle.lock','pid=someone\n')
@@ -310,7 +310,7 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(r['migrating_from_v3_1'])
         self.assertFalse(self.layout.legacy_state.exists())
         self.assertFalse((self.layout.codex/'skillbundle-v3').exists())
-        self.assertIn('model = "gpt-5.6-terra"',self.layout.slots()['agent:implementer'].read_text())
+        self.assertIn('model = "gpt-6-sol"',self.layout.slots()['agent:implementer'].read_text())
 
     def test_legacy_original_survives_migration_and_uninstall(self):
         self.make_legacy(original=True);self.call('update')
