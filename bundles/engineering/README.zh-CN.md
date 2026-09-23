@@ -154,7 +154,7 @@ python3 ~/.codex/skillbundle/manage.py uninstall --user
 
 ```toml
 # ~/.codex/agents/contract_analyst.toml
-model = "gpt-5.6-terra"
+model = "gpt-6-sol"
 model_reasoning_effort = "medium"
 ```
 
