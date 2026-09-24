@@ -67,7 +67,7 @@ intact. Existing installations made before this feature are treated as full bund
 
 Each role file sets `model` and `model_reasoning_effort`. **Those values take precedence over explicit spawn values.** The parent selects a corresponding `_deep` role instead of trying to override a fixed role at spawn. Base responsibilities and permissions are identical between normal and deep variants. Models do not appear in the workflow skills.
 
-Base defaults: Terra/low for mapping, Luna/low for precise documentation lookup, Terra/medium for routine specialist work, Astra/medium for design and independent code review. Deep variants use Astra/high. These are initial bundle choices, not benchmark results. Model identifiers, role discovery and precedence references are in [sources.md](docs/sources.md).
+Base defaults: Luna/low for mapping and documentation lookup; Sol/medium for flow tracing, contract analysis, design, implementation, test writing and independent code review; Luna/medium for behavior verification and scope review. Deep variants use Astra/high. These are bundle choices, not benchmark results. Model identifiers, role discovery and precedence references are in [sources.md](docs/sources.md).
 
 The optional `config/config.toml.example` contains only native global subagent settings. Merge keys into an existing `[agents]` table; never append a duplicate. `config/AGENTS.md.snippet` is optional and is not installed or needed for the two explicit workflows.
 
