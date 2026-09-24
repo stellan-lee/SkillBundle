@@ -157,7 +157,7 @@ class BundleTests(unittest.TestCase):
         rows={v['item']:v for v in self.call('status')['items']}
         self.assertEqual(rows['agent:repo_mapper']['status'],'MISSING')
         self.assertEqual(rows['agent:implementer']['status'],'MODIFIED')
-        self.assertEqual(rows['agent:code_reviewer']['configured_model'],'gpt-6-astra')
+        self.assertEqual(rows['agent:code_reviewer']['configured_model'],'gpt-6-sol')
 
     def test_uninstall_backs_up_local_modification(self):
         self.install();p=self.layout.slots()['agent:implementer'];self.put(p,'my edit')

@@ -137,16 +137,16 @@ python3 ~/.codex/skillbundle/manage.py uninstall --user
 
 | 基础角色 | 职责 | 本包初始模型 / effort | 加强版 |
 | --- | --- | --- | --- |
-| `repo_mapper` | 定位入口、实现、测试 | Terra / low | 无 |
+| `repo_mapper` | 定位入口、实现、测试 | Luna / low | 无 |
 | `docs_checker` | 确认一个外部版本事实 | Luna / low | 无 |
-| `flow_tracer` | 追踪一条执行/数据/状态路径 | Terra / medium | `_deep` |
-| `contract_analyst` | 对照边界两端 contract | Terra / medium | `_deep` |
-| `behavior_verifier` | 真实复现与行为验证 | Terra / medium | `_deep` |
-| `designer` | 分析一个必要设计取舍 | Astra / medium | `_deep` |
-| `scope_guard` | 独立检查方案的遗漏、冲突、越界 | Terra / medium | `_deep` |
-| `implementer` | 实现一个批准的切片与单测 | Terra / medium | `_deep` |
-| `test_author` | 独立回归、contract、E2E 测试 | Terra / medium | `_deep` |
-| `code_reviewer` | 独立审查完整候选 | Astra / medium | `_deep` |
+| `flow_tracer` | 追踪一条执行/数据/状态路径 | Sol / medium | `_deep` |
+| `contract_analyst` | 对照边界两端 contract | Sol / medium | `_deep` |
+| `behavior_verifier` | 真实复现与行为验证 | Luna / medium | `_deep` |
+| `designer` | 分析一个必要设计取舍 | Sol / medium | `_deep` |
+| `scope_guard` | 独立检查方案的遗漏、冲突、越界 | Luna / medium | `_deep` |
+| `implementer` | 实现一个批准的切片与单测 | Sol / medium | `_deep` |
+| `test_author` | 独立回归、contract、E2E 测试 | Sol / medium | `_deep` |
+| `code_reviewer` | 独立审查完整候选 | Sol / medium | `_deep` |
 
 全部 `_deep` 初始使用 Astra / high。这些分配是本包的初始工程策略，不是经实测得出的最优模型组合，也不保证更快或更省 token。
 

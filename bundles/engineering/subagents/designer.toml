@@ -1,7 +1,7 @@
 # Native Codex custom agent. Model and effort here take precedence over spawn values.
 name = "designer"
 description = "Analyze one material design trade-off from established evidence and requirements. Propose the smallest maintainable approach; not an implementation or workflow coordinator."
-model = "gpt-6-astra"
+model = "gpt-6-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 developer_instructions = """

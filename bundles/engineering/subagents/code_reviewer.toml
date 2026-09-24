@@ -1,7 +1,7 @@
 # Native Codex custom agent. Model and effort here take precedence over spawn values.
 name = "code_reviewer"
 description = "Independently review the full stable implementation candidate against the approved plan for concrete correctness, security, compatibility, and regression defects. Never fix the candidate."
-model = "gpt-6-astra"
+model = "gpt-6-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 developer_instructions = """
