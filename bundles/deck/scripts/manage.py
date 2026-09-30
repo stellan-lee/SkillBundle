@@ -178,7 +178,7 @@ def perform(args):
     old={key:meta for key,meta in owned.items() if file_item(key) in active}
     policy={name:dict(fields) for name,fields in DEFAULT_POLICY.items()}
     if state:
-        for name,fields in state.get('model_policy',{}).items():policy[name]=dict(fields)
+        for name,fields in state.get('model_policy',{}).items():policy[name]={**policy.get(name,{}),**fields}
     if args.model_policy:
         overrides=validate_policy(load(args.model_policy))
         selected_agents={item.split(':',1)[1] for item in selected if item.startswith('agent:')}
