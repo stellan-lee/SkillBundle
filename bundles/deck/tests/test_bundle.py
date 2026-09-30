@@ -74,6 +74,13 @@ class InstallTests(unittest.TestCase):
   self.assertFalse((self.project/'.agents/skills/deck/SKILL.md').exists())
   self.assertTrue((self.project/'.codex/config.toml').exists())
  def test_missing_state_not_guessed(self):self.cmd('uninstall',success=False)
+ def test_default_model_policy_is_explicit(self):
+  self.cmd('install');value=tomllib.loads((self.project/'.codex/agents/deck_visual_reviewer.toml').read_text())
+  self.assertEqual(value['model'],'gpt-6.1-sol');self.assertEqual(value['model_reasoning_effort'],'high')
+ def test_partial_model_override_keeps_default_model_and_accepts_max(self):
+  policy=self.root/'models-max.json';write_json(policy,{'deck_visual_reviewer':{'model_reasoning_effort':'max'}})
+  self.cmd('install','--model-policy',str(policy));value=tomllib.loads((self.project/'.codex/agents/deck_visual_reviewer.toml').read_text())
+  self.assertEqual(value['model'],'gpt-6.1-sol');self.assertEqual(value['model_reasoning_effort'],'max')
  def test_custom_model_policy_persists(self):
   policy=self.root/'models.json';write_json(policy,{'deck_visual_reviewer':{'model':'account-model','model_reasoning_effort':'high'}})
   self.cmd('install','--model-policy',str(policy));self.cmd('update')
