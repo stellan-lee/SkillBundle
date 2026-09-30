@@ -100,3 +100,8 @@ SDK/CRD/API 的固定版本记录在 source notes；每次制作仍需核对实�
 
 版本：1.0.0。来源和兼容性检查日期：2026-09-19。
 更多来源见 [references/sources.md](references/sources.md)。
+
+
+## 可选 Engineering Companions
+
+`create-deviceshifu` 仍然是独立 Skill，不强依赖 engineering bundle，也不会自动安装 Agent。若同一作用域已经安装 `implementer`、`contract_analyst`、`code_reviewer`，复杂实现可把一个明确的写入切片交给 `implementer`，涉及 API/schema/service 边界时可让 `contract_analyst` 独立核对，最终稳定候选可由新的 `code_reviewer` 独立审阅。每个 worktree 默认只有一个 writer；没有这些 Agent 时继续单 Skill 执行，并明确未获得独立审阅，不伪造结果。
