@@ -1,15 +1,19 @@
 {
-  "_note": "Optional installer policy. Omitted model inherits your available model. Set actual accessible model IDs locally; no model is installed by this bundle.",
+  "_note": "Optional installer overrides. GPT-6.1 Sol defaults are built into the bundle; provide only fields you want to override.",
   "deck_source_analyst": {
+    "model": "gpt-6.1-sol",
     "model_reasoning_effort": "medium"
   },
   "deck_experience_builder": {
+    "model": "gpt-6.1-sol",
     "model_reasoning_effort": "high"
   },
   "deck_data_modeler": {
+    "model": "gpt-6.1-sol",
     "model_reasoning_effort": "high"
   },
   "deck_visual_reviewer": {
+    "model": "gpt-6.1-sol",
     "model_reasoning_effort": "high"
   }
 }
