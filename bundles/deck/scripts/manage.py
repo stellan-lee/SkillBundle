@@ -18,6 +18,12 @@ import uuid
 BUNDLE=Path(__file__).resolve().parents[1]
 NAMES=('deck_source_analyst','deck_experience_builder','deck_data_modeler','deck_visual_reviewer')
 SKILLS=('deck','deck-review')
+DEFAULT_POLICY={
+    'deck_source_analyst': {'model':'gpt-6.1-sol','model_reasoning_effort':'medium'},
+    'deck_experience_builder': {'model':'gpt-6.1-sol','model_reasoning_effort':'high'},
+    'deck_data_modeler': {'model':'gpt-6.1-sol','model_reasoning_effort':'high'},
+    'deck_visual_reviewer': {'model':'gpt-6.1-sol','model_reasoning_effort':'high'},
+}
 
 
 def digest(data):return hashlib.sha256(data).hexdigest()
@@ -70,7 +76,7 @@ def validate_policy(policy):
         if set(fields)-{'model','model_reasoning_effort'}:raise ValueError('Model policy only accepts model and model_reasoning_effort.')
         for key,value in fields.items():
             if not isinstance(value,str) or not value.strip() or '\n' in value:raise ValueError(f'Invalid {key} for {name}')
-            if key=='model_reasoning_effort' and value not in ('minimal','low','medium','high','xhigh'):raise ValueError(f'Invalid effort: {value}')
+            if key=='model_reasoning_effort' and value not in ('minimal','low','medium','high','xhigh','max'):raise ValueError(f'Invalid effort: {value}')
         clean[name]=fields
     return clean
 
@@ -170,7 +176,9 @@ def perform(args):
         raise ValueError('Selected items are not installed: '+', '.join(sorted(explicit-installed)))
     active=selected-installed if args.command=='install' else selected
     old={key:meta for key,meta in owned.items() if file_item(key) in active}
-    policy=dict(state.get('model_policy',{})) if state else {}
+    policy={name:dict(fields) for name,fields in DEFAULT_POLICY.items()}
+    if state:
+        for name,fields in state.get('model_policy',{}).items():policy[name]=dict(fields)
     if args.model_policy:
         overrides=validate_policy(load(args.model_policy))
         selected_agents={item.split(':',1)[1] for item in selected if item.startswith('agent:')}
@@ -178,8 +186,7 @@ def perform(args):
         if set(overrides)-selected_agents:raise ValueError('Model policy contains unselected agents.')
         for name in selected_agents:
             if 'agent:'+name in active:
-                policy.pop(name,None)
-                if name in overrides:policy[name]=overrides[name]
+                if name in overrides:policy[name]={**policy.get(name,{}),**overrides[name]}
     new=payload(policy,active) if args.command!='uninstall' else {}
     for item in active-installed:
         if item.startswith('skill:'):
