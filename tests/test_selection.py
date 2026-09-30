@@ -44,7 +44,9 @@ class SelectionTests(unittest.TestCase):
         shifu = next(i for i in self.items if i.name == 'create-deviceshifu')
         self.assertGreater(len(shifu.description), 20)
         self.assertFalse(any(i.name == 'openai' for i in self.items))
-        self.assertIn('code_reviewer', companions(ROOT, self.registry, self.items)['deliver-pr'])
+        links = companions(ROOT, self.registry, self.items)
+        self.assertIn('code_reviewer', links['deliver-pr'])
+        self.assertEqual(links['create-deviceshifu'], ('implementer','contract_analyst','code_reviewer'))
 
     def test_catalog_rejects_duplicate_agent_and_escape(self):
         bad = {**self.registry, 'copy': self.registry['engineering']}
