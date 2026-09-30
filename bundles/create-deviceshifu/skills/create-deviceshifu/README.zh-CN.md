@@ -98,7 +98,7 @@ SDK/CRD/API 的固定版本记录在 source notes；每次制作仍需核对实�
 技能发现目录之外备份，再解压新版本。卸载只删除对应 `create-deviceshifu/` 目录，
 不需要修改 Codex 配置，不删除任何生成的设备项目。
 
-版本：1.0.0。来源和兼容性检查日期：2026-09-19。
+版本：1.2.0。来源和兼容性检查日期：2026-09-30。
 更多来源见 [references/sources.md](references/sources.md)。
 
 
