@@ -81,6 +81,10 @@ class InstallTests(unittest.TestCase):
   policy=self.root/'models-max.json';write_json(policy,{'deck_visual_reviewer':{'model_reasoning_effort':'max'}})
   self.cmd('install','--model-policy',str(policy));value=tomllib.loads((self.project/'.codex/agents/deck_visual_reviewer.toml').read_text())
   self.assertEqual(value['model'],'gpt-6.1-sol');self.assertEqual(value['model_reasoning_effort'],'max')
+ def test_default_model_rejects_unsupported_minimal_effort(self):
+  policy=self.root/'models-minimal.json';write_json(policy,{'deck_visual_reviewer':{'model_reasoning_effort':'minimal'}})
+  self.cmd('install','--model-policy',str(policy),success=False)
+  self.assertFalse((self.project/'.codex/agents/deck_visual_reviewer.toml').exists())
  def test_custom_model_policy_persists(self):
   policy=self.root/'models.json';write_json(policy,{'deck_visual_reviewer':{'model':'account-model','model_reasoning_effort':'high'}})
   self.cmd('install','--model-policy',str(policy));self.cmd('update')
