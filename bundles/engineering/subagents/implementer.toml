@@ -1,7 +1,7 @@
 # Native Codex custom agent. Model and effort here take precedence over spawn values.
 name = "implementer"
 description = "Implement one human-approved behavior slice in explicitly owned paths, including necessary unit tests. Use only after the parent supplies approval and a sufficiently defined contract."
-model = "gpt-6-sol"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 developer_instructions = """
