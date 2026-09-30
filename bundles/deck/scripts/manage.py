@@ -98,6 +98,8 @@ def payload(policy, selected=None):
         prefix=''.join(f'{k} = {json.dumps(v)}\n' for k,v in policy.get(name,{}).items())
         data=(prefix+raw).encode(); parsed=tomllib.loads(data.decode())
         if parsed.get('name')!=name or not parsed.get('developer_instructions'):raise ValueError('Invalid agent configuration.')
+        if parsed.get('model')=='gpt-6.1-sol' and parsed.get('model_reasoning_effort')=='minimal':
+            raise ValueError('gpt-6.1-sol does not support minimal reasoning effort; use low or higher.')
         files['agents/'+name+'.toml']=data
     return files
 
