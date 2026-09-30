@@ -1,6 +1,6 @@
 {
   "name": "codex-deck-bundle",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "entrypoints": [
     "deck",
     "deck-review"
@@ -12,7 +12,7 @@
     "deck_visual_reviewer"
   ],
   "runtime": "none; optional local scripts/components inside deck skill",
-  "model_default": "inherit parent",
+  "model_default": "gpt-6.1-sol (source analyst medium; experience/data/visual high)",
   "private_reference_assets": true,
   "minimum_installer_python": "3.11"
 }
