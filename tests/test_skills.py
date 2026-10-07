@@ -50,7 +50,7 @@ class CommandTests(unittest.TestCase):
         result = subprocess.run([str(self.command), "list"], cwd=self.root, env=self.env,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        for name in ("engineering 4.3.0", "deck 1.1.0", "investigate", "deliver-pr", "create-deviceshifu", "deck-review"):
+        for name in ("engineering 4.4.0", "deck 1.2.0", "create-deviceshifu 1.2.0", "investigate", "deliver-pr", "deck-review"):
             self.assertIn(name, result.stdout)
         self.assertNotIn("engineering", self.call("list", "deck").stdout)
         self.assertIn("--project", self.call("--help").stdout)

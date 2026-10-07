@@ -19,7 +19,7 @@ v4.2.0 将 `create-deviceshifu` 移至[独立安装包](../create-deviceshifu/RE
 随后从仓库根目录运行 `./skills install create-deviceshifu --user` 单独安装。
 如果恢复了原件，请先将它移到其他位置，独立安装器不会覆盖未受其管理的目录。
 
-## 交互式与按需安装（v4.3.0）
+## 交互式与按需安装（v4.4.0）
 
 在仓库根目录运行 `./skills install`，选择整包模式或 Skill 模式。
 Skill 模式可跨包勾选一个或多个 Skills、Subagents，只安装所选项。
@@ -192,3 +192,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 结果见 [VALIDATION.md](docs/VALIDATION.md)。离线检查不证明 Codex App 已加载角色、账号模型权限可用，或行为评测已通过。实际工作流试验见 [evals/cases.md](evals/cases.md)。
+
+
+## v4.4 模型分工
+
+普通工程角色不再统一停留在 GPT-6 Sol：`flow_tracer`、`contract_analyst`、`implementer`、`test_author` 使用 GPT-6.1 Sol / medium；`designer`、`code_reviewer` 使用 GPT-6.1 Sol / high；`scope_guard` 使用 GPT-6.1 Sol / medium。`repo_mapper`、`docs_checker` 继续使用 Luna / low，`behavior_verifier` 继续使用 Luna / medium。所有 `_deep` 角色仍保持 Astra / high，只用于困难或高风险任务，不与普通角色重复执行。

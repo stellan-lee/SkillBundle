@@ -1,4 +1,4 @@
-# Codex Deck Bundle 1.1.0
+# Codex Deck Bundle 1.2.0
 
 A local **two-skill + four-subagent** bundle for creating and revising customer presentations.
 References, profiles, optional components and deterministic helper scripts all live inside `skills/deck/`; there is no background service or separate orchestration framework.
@@ -35,3 +35,7 @@ selection. Item versions and retained agent model policy remain distinct from th
 latest checkout version. Local modifications on update/removal still require
 `--backup-modified`. See [current validation](../../docs/validation.md); the supplied
 TEST_REPORT describes the original release.
+
+## Default model policy in 1.2.0
+
+Deck agents now install with explicit GPT-6.1 Sol defaults instead of inheriting the parent model: source analysis uses medium reasoning; experience building, data modeling, and visual review use high reasoning. `--model-policy` remains an override and is merged onto those defaults. This does not change the user's global/main model, and actual runtime access still depends on the local Codex account and client.

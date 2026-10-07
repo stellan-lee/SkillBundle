@@ -94,7 +94,9 @@ class SelectiveInstallTests(unittest.TestCase):
         self.run_action('update', agent=['deck_visual_reviewer'])
         next_state = self.state()
         self.assertEqual(next_state['files'][key], state['files'][key])
-        self.assertEqual(next_state['model_policy'], state['model_policy'])
+        self.assertEqual(next_state['model_policy']['deck_source_analyst'], state['model_policy']['deck_source_analyst'])
+        self.assertEqual(next_state['model_policy']['deck_visual_reviewer'],
+                         {'model':'gpt-6.1-sol','model_reasoning_effort':'high'})
         self.assertEqual(next_state['item_versions']['agent:deck_source_analyst'], '0.9.0')
         rows = json.loads(self.run_action('status'))['items']
         self.assertEqual(next(row for row in rows if row['item']=='agent:deck_source_analyst')['version'], '0.9.0')

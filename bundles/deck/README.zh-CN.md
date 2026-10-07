@@ -1,4 +1,4 @@
-# Codex PPT Bundle · v1.0.0
+# Codex PPT Bundle · v1.2.0
 
 **输入 One Pager、补充要求和可选旧 PPT／参考，使用 `$deck` 生成或修改 PPT。**
 这是一套本地 Skills + 原生 Codex Subagents，不需要独立 Runtime 服务。流程、按需引用的规则、设计 Profile、组件、脚本和验收样例都放在 Skill 内。主 Agent 负责整稿，子代理只承担明确的专业任务。
@@ -100,13 +100,13 @@ $deck-review
 
 主 Agent 才能集成最终 PPT。子代理不按页各自写故事；有需要才调用，彼此使用独立输出范围。只读子代理返回报告，由主 Agent 保存，不能伪造“已获得独立审阅”。
 
-默认继承你当前可用的模型与推理设置，不锁死模型名，也不改你的全局模型。需要按角色覆盖时：
+v1.2.0 起，四个 Deck 子代理默认使用明确的 GPT-6.1 Sol 策略，而不是继承主线程模型：`deck_source_analyst` 使用 medium；`deck_experience_builder`、`deck_data_modeler`、`deck_visual_reviewer` 使用 high。安装器仍不会修改你的全局／主模型。需要按角色覆盖时：
 ```bash
 # 编辑 models.example.json，仅填写账户和当前 Codex 版本实际支持的值
 python3 scripts/manage.py update --user --model-policy ./models.example.json
 ```
 
-模型策略保存在安装状态中，后续更新默认保留；提供空 JSON `{}` 可回到全部继承。`config.example.toml` 是可选并发设置示例，需要手工合并，安装器不写入它。`AGENTS.example.md` 同样只供选择性合并。
+模型策略保存在安装状态中，后续更新默认保留；自定义策略会合并到 bundle 默认值。提供空 JSON `{}` 会回到 bundle 的 GPT-6.1 Sol 默认值，而不是回到主线程继承。`config.example.toml` 是可选并发设置示例，需要手工合并，安装器不写入它。`AGENTS.example.md` 同样只供选择性合并。
 
 ## 4. Skill 内部结构
 
@@ -186,7 +186,7 @@ python3 scripts/manage.py uninstall --user
 
 本次实际测试和没有测试的范围详见 [TEST_REPORT.md](TEST_REPORT.md)。本机首次使用的检查建议：用一个小 One Pager 跑通生成，再做一次只改标题的修订，确认 Codex 发现、权限与本机渲染均正常。
 
-## 按需选择安装（v1.1.0）
+## 按需选择安装（v1.2.0）
 
 在仓库根目录执行 `./skills install`，可以选择整个 deck 包，或只选择其中的
 Skills、Subagents。支持跨包多选，也支持非交互命令：

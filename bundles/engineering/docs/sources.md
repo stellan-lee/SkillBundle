@@ -1,6 +1,6 @@
 # Source notes
 
-Checked on 2026-09-11. This is a verification date, not a claimed page update date.
+Checked on 2026-09-30. This is a verification date, not a claimed page update date.
 
 ## Official subagent configuration
 
@@ -16,9 +16,9 @@ Documents local skill discovery, SKILL.md, optional agents/openai.yaml, explicit
 
 ## Official model identifiers
 
-https://learn.chatgpt.com/docs/models
+https://developers.openai.com/api/docs/models/gpt-6.1-sol
 
-Lists gpt-6-astra, gpt-6-sol and gpt-6-luna. Availability depends on client, account and rollout.
+Documents the `gpt-6.1-sol` model identifier and reasoning levels used by the 4.4 base-role policy. Existing `_deep` roles remain on `gpt-6-astra`; narrow lookup/verification roles remain on `gpt-6-luna`. Availability still depends on client, account and rollout.
 
 ## Bundle-specific decisions
 

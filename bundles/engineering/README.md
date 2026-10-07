@@ -10,7 +10,7 @@ $deliver-pr
 
 Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
 
-Engineering 4.3.0 contains only `investigate` and `deliver-pr`. The deviceShifu
+Engineering 4.4.0 contains only `investigate` and `deliver-pr`. The deviceShifu
 skill is now an [independent collection](../create-deviceshifu/README.md).
 If upgrading from engineering 4.1.0, its managed deviceShifu copy is backed up and
 removed (or its pre-bundle original restored). Then install the standalone collection
@@ -67,7 +67,7 @@ intact. Existing installations made before this feature are treated as full bund
 
 Each role file sets `model` and `model_reasoning_effort`. **Those values take precedence over explicit spawn values.** The parent selects a corresponding `_deep` role instead of trying to override a fixed role at spawn. Base responsibilities and permissions are identical between normal and deep variants. Models do not appear in the workflow skills.
 
-Base defaults: Luna/low for mapping and documentation lookup; Sol/medium for flow tracing, contract analysis, design, implementation, test writing and independent code review; Luna/medium for behavior verification and scope review. Deep variants use Astra/high. These are bundle choices, not benchmark results. Model identifiers, role discovery and precedence references are in [sources.md](docs/sources.md).
+Base defaults: Luna/low for mapping and documentation lookup; Luna/medium for bounded behavior verification; GPT-6.1 Sol/medium for flow tracing, contract analysis, implementation and test writing; GPT-6.1 Sol/high for design and independent code review; GPT-6.1 Sol/medium for scope review. Deep variants use Astra/high. These are bundle choices, not benchmark results. Model identifiers, role discovery and precedence references are in [sources.md](docs/sources.md).
 
 The optional `config/config.toml.example` contains only native global subagent settings. Merge keys into an existing `[agents]` table; never append a duplicate. `config/AGENTS.md.snippet` is optional and is not installed or needed for the two explicit workflows.
 

@@ -10,8 +10,10 @@ description: >-
 # Create deviceShifu
 
 Deliver a device adapter that participates in Shifu, not just a protocol script.
-Work as one implementation skill. Do not choose models, spawn an orchestration
-workflow, or require Shifu Agent to be installed. Follow the repository's rules.
+Work as one implementation skill. Do not choose models or build a multi-stage
+orchestration workflow. When compatible engineering companion roles are already
+installed, use them only for bounded work that materially improves confidence;
+never require them or recursively delegate. Follow the repository's rules.
 
 ## 1. Establish the smallest contract
 
@@ -32,6 +34,17 @@ or implement the missing adapter with maintained protocol libraries.
 Do not rewrite a working collector merely to rename it deviceShifu.
 Use the repository's language/toolchain; Python is not a universal requirement.
 Record this choice and the exact dependency/runtime revisions in the delivery note.
+
+## Optional focused companions
+
+For nontrivial code changes, an installed `implementer` may own one bounded write
+slice while this skill keeps the end-to-end contract. If an API/schema/service
+boundary changes, an installed `contract_analyst` may independently compare both
+sides. Before handing off a substantial completed adapter, an installed fresh
+`code_reviewer` may independently inspect the stable candidate. Use at most one
+writer per worktree; reviewers do not fix their own findings. If these roles are
+unavailable, continue self-contained work and report that independent review was
+not performed rather than fabricating it.
 
 ## 3. Implement the device boundary
 

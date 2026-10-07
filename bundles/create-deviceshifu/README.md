@@ -1,8 +1,10 @@
 # create-deviceshifu
 
 An independently installable skill for creating, converting, or modifying a
-Shifu-integrated device adapter. Includes all 11 original skill files, with no
-custom agents or dependency on the engineering/deck collections.
+Shifu-integrated device adapter. It bundles no custom agents and has no hard
+dependency on the engineering/deck collections. When compatible engineering agents
+are already installed, the skill can reuse them for bounded implementation, contract
+analysis, and independent review.
 
 From the repository root, with Python 3.11+:
 
@@ -38,7 +40,8 @@ The equivalent direct command is:
 
 Both entry points share the same ownership and backups. Repeat installs preserve
 already-managed content; use update to refresh it. This collection has no standalone
-subagents. Version 1.1.0 adds selection-aware status and lifecycle support.
+subagents. Version 1.2.0 adds optional engineering companion roles without silently
+installing them; the selection preview reports missing companions.
 
 ## Existing engineering 4.1.0 installation
 
