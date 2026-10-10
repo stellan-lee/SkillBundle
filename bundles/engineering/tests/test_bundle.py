@@ -78,6 +78,24 @@ class BundleTests(unittest.TestCase):
         result = validate(ROOT)
         self.assertEqual(result['status'],'PASS',result['errors'])
 
+    def test_autonomous_delivery_contract(self):
+        delivery=(ROOT/'skills/deliver-pr/SKILL.md').read_text()
+        investigation=(ROOT/'skills/investigate/SKILL.md').read_text()
+        metadata=(ROOT/'skills/deliver-pr/agents/openai.yaml').read_text()
+        self.assertIn('No separate `$investigate`, design approval, or shipping command is required.', delivery)
+        self.assertIn('Ship the Draft PR automatically', delivery)
+        self.assertIn('Escalate only genuine exceptions', delivery)
+        self.assertIn('Never invoke implicitly', delivery)
+        self.assertIn('allow_implicit_invocation: false', metadata)
+        self.assertIn('read-only skill', investigation)
+        self.assertNotIn('Bind one approved scope', delivery)
+        self.assertNotIn('Missing approval |', (ROOT/'evals/cases.md').read_text())
+        for role in ('implementer','code_reviewer'):
+            a=(ROOT/'subagents'/f'{role}.toml').read_text()
+            b=(ROOT/'subagents'/f'{role}_deep.toml').read_text()
+            self.assertIn('task-authorized', a)
+            self.assertEqual(tomllib.loads(a)['developer_instructions'], tomllib.loads(b)['developer_instructions'])
+
     def test_native_defaults_and_deep_variants(self):
         for name in m.ROLES:
             data = tomllib.loads((ROOT/'subagents'/f'{name}.toml').read_text())

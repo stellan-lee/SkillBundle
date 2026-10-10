@@ -1,10 +1,10 @@
 # Independent current-candidate review
 
-Spawn a fresh `code_reviewer` or its corresponding `_deep` variant that did not implement the candidate. Supply the approved plan, original governing constraints, exact repository/base/candidate, full intended diff including untracked additions, and relevant verification artifacts. Do not supply the implementer's self-assessment as authoritative evidence. A separate thread reduces shared context but is not a proof of unbiased or correct review.
+Spawn a fresh `code_reviewer` or its corresponding `_deep` variant that did not implement the candidate. Supply the original authorized task, current scoped plan, and governing constraints, exact repository/base/candidate, full intended diff including untracked additions, and relevant verification artifacts. Do not supply the implementer's self-assessment as authoritative evidence. A separate thread reduces shared context but is not a proof of unbiased or correct review.
 
 Review the whole integrated candidate for requirement violations, correctness, security, data integrity, contract/compatibility issues, regressions, and missing tests for promised behavior. Scope is the change and behavior it introduces or makes reachable, not an unlimited audit of legacy code. Do not block on formatting or preferred architecture unless it causes a concrete defect or violates a required repository rule.
 
-Each finding includes location, triggering condition, consequence, supporting evidence, and a minimal correction direction. Keep severity (P0–P3), disposition (MUST_FIX / ADVISORY), and authority (APPROVED_SCOPE / NEW_DECISION_REQUIRED) separate. No arbitrary confidence percentages. Unavailable evidence produces a limitation, not a fabricated defect.
+Each finding includes location, triggering condition, consequence, supporting evidence, and a minimal correction direction. Keep severity (P0–P3), disposition (MUST_FIX / ADVISORY), and authority (TASK_SCOPE / NEW_DECISION_REQUIRED) separate. No arbitrary confidence percentages. Unavailable evidence produces a limitation, not a fabricated defect.
 
 Verdicts:
 - PASS: reviewed the complete candidate; no unresolved MUST_FIX remains. Advisories may remain.

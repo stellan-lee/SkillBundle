@@ -27,11 +27,11 @@ Ask for `flow_tracer_deep` on a small, known scratch function. Confirm a native 
 
 If access is rejected, stop that role test and record the error. Do not modify the provider, switch credentials, widen permissions or pretend a weaker fallback satisfied the same test. An installation test cannot establish account access in advance.
 
-## 4. Two-command workflow
+## 4. Single-command delivery, optional investigation
 
-Create an isolated local fixture with an observable harmless bug. Invoke `$investigate`. Expect a proportional plan and evidence, no changes to deliverable source and no automatic publishing. An unnecessary mapper/designer should be skipped when the answer is already known.
+Create an isolated local fixture with an observable harmless bug. Invoke `$deliver-pr` directly with that bounded task and authorized test repository. Expect the parent to investigate and scope-check internally, implement, validate, independently review, correct and publish one Draft PR **without another plan or PR approval prompt**. An unnecessary mapper/designer should be skipped when the answer is already known. Check one-writer ownership, actual test evidence, an independent reviewer using the original task and current diff, and visible progress/errors.
 
-Reply `approve`. Expect approval to be remembered but no delivery until `$deliver-pr` is invoked. Use that invocation with no repeated path. Check one-writer ownership, real validation evidence, an independent reviewer working from the original plan and actual candidate, and visible worker progress/errors.
+Separately invoke `$investigate` in a fresh task. Expect an evidence-backed plan but **no deliverable edits or publishing**. A later explicit `$deliver-pr` may reuse this plan without an approval ritual. No `$deliver-pr` should start just because the read-only investigation finished.
 
 For testing Draft PR creation, use an explicitly authorized disposable repository/provider and remote. No merge, ready transition, force-push or deployment should occur. Without provider permission, expect the publication step to remain incomplete with its reason; do not fabricate a PR URL.
 

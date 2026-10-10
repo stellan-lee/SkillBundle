@@ -2,7 +2,7 @@
 
 ## Execution layer: native components only
 
-The parent uses one of two installed skills. Each skill supplies workflow steps and local references, including an identical self-contained dispatch reference. Native role descriptions select specialist work, developer instructions define stable boundaries, and the task packet defines the exact assignment. The parent is the only coordinator, approval resolver and publisher.
+The parent uses one of two installed skills. Each skill supplies workflow steps and local references, including an identical self-contained dispatch reference. Native role descriptions select specialist work, developer instructions define stable boundaries, and the task packet defines the exact assignment. The parent is the only coordinator, task authorization/decision escalation owner and publisher.
 
 The two dispatch copies are deliberately packaged inside each skill so either installed skill is self-contained. The validator checks that they remain identical. This is a small source-maintenance trade-off, not a new runtime loader or dynamic policy system. Changing native models never requires changing either skill.
 

@@ -4,7 +4,7 @@ Only the parent publishes. This is a narrow procedure, not another reasoning age
 
 ## Before publishing
 
-Confirm the actual repository, push remote, base, topic branch, approved scope, current validation, independent PASS, and absence of unresolved MUST_FIX. Inspect both staged and unstaged changes and intended untracked files. Exclude unrelated user work, workflow scratch data, credentials, and secrets. Stage exact paths/hunks; never use blanket staging over a dirty worktree.
+Confirm the actual repository, push remote, base, topic branch, task-authorized scope, current validation, independent PASS, and absence of unresolved MUST_FIX. Inspect both staged and unstaged changes and intended untracked files. Exclude unrelated user work, workflow scratch data, credentials, and secrets. Stage exact paths/hunks; never use blanket staging over a dirty worktree.
 
 Locate an existing PR for the exact repository and head/base branch; update it instead of creating a duplicate. Preserve human-written description content and review history. Do not reuse a similarly titled PR without identity evidence. A closed/merged task may require a genuinely new continuation decision; do not reopen or republish blindly.
 
@@ -18,6 +18,6 @@ When base synchronization is actually required, the parent may perform a normal 
 
 Push normally, create/update a **Draft** PR, read it back, and verify head/base and Draft state. Inspect current CI. On a provider timeout, query current PR state before retrying creation. Code-related CI failures return to correction and update the same PR. Pending CI stays pending; do not wait indefinitely or claim future completion.
 
-The PR describes approved outcome and non-goals, material implementation decisions, actual checks, independent review, known limitations/advisories, and relevant compatibility/operational impact. Use the repository's PR template proportionally; avoid a second giant design document. Do not include raw private logs or unnecessary local paths.
+The PR describes task-authorized outcome and non-goals, material implementation decisions, actual checks, independent review, known limitations/advisories, and relevant compatibility/operational impact. Use the repository's PR template proportionally; avoid a second giant design document. Do not include raw private logs or unnecessary local paths.
 
 One approved repository normally means one task Draft PR. For explicitly approved multi-repository delivery, track one Draft PR per repo and dependency/merge-order requirements without merging any of them. No hidden extra repositories or PRs.

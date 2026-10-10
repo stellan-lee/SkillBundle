@@ -1,5 +1,7 @@
 ## Optional SkillBundle workflow note
 
-Only when these workflows are requested, follow the installed $investigate and $deliver-pr skills. Keep scope, human approval, coordination, integration and publication in the main thread. Delegate bounded tasks to native specialist roles as each skill describes; do not create a second orchestrator. Normal use remains $investigate → human approval → $deliver-pr. Do not invoke these workflows or publish merely because this note exists.
+Invoke `$deliver-pr` only when the user explicitly requests end-to-end delivery of a bounded task. It investigates, decides the smallest in-scope design, implements, validates, independently reviews and creates/updates a Draft PR without routine plan or shipping approval. Escalate only unresolved product/risk decisions or missing/unsafe authorization. Never merge or deploy.
 
-This optional note is not required for the skills to work. Merge it manually with existing repository instructions when appropriate; the installer never overwrites or appends to AGENTS.md.
+Invoke `$investigate` only for an explicitly requested read-only investigation. It is optional, not a prerequisite for `$deliver-pr`. Neither workflow is invoked merely because this optional note exists. Repository/platform permissions and stricter rules are not overridden.
+
+Merge this note manually with existing instructions if appropriate; the installer never overwrites or appends to AGENTS.md.

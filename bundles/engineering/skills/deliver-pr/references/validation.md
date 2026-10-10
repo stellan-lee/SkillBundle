@@ -1,6 +1,6 @@
 # Validate behavior, not confidence
 
-The parent defines required checks from the approved acceptance criteria and repository policy before running them. An environment-dependent optional check is not silently promoted into a blocker; an essential acceptance check is not silently downgraded because it is inconvenient.
+The parent defines required checks from the task acceptance criteria and repository policy before running them. An environment-dependent optional check is not silently promoted into a blocker; an essential acceptance check is not silently downgraded because it is inconvenient.
 
 Run focused checks first and repository-mandated checks before publication. Validation workers may execute authorized local test commands, use disposable fixtures, and collect artifacts, but must not edit product source or tracked test expectations. Inspect command side effects and destinations; tests are not automatically safe against live databases or services. Ask the parent for missing setup rather than broadening permissions.
 
