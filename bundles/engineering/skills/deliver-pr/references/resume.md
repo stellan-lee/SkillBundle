@@ -1,20 +1,20 @@
-# Approval, candidate identity, and resume
+# Task authorization, candidate identity, and resume
 
-The parent is the single owner of task state. Workers return results; they do not edit approval records or the global checkpoint. No extra user-facing command, hash, or artifact identifier is required.
+The parent owns task state. Worker results, prior files or the most recent draft cannot grant new authority. No extra approval form, hash or user-facing command is needed.
 
-Resolve the active complete plan from the explicit invocation, or the single current task plan that the user approved. Preserve its actual content and non-goals, not only a summary. Reject “newest file wins,” worker-created approval, stale branch context, and ambiguous multiple plans. A material plan change needs approval of the delta. Ordinary in-scope corrections, pauses, or CI failures do not.
+An explicit `$deliver-pr` for an identifiable bounded task authorizes normal in-scope design, implementation, verification and Draft PR publication under existing user/repository/tool permissions. It is not a grant to add product behavior, access new repositories, alter production, change security policy, destroy data or override required confirmations. Bind the original Why/What, non-goals, acceptance and target repo; reuse any earlier `$investigate` plan as supporting evidence, not as an approval prerequisite.
+
+Autonomously resolve routine technical choices consistent with the task. Escalate only missing business behavior, compatibility/data-retention/risk choices, new ownership/contracts or an authority/access gap. Ask one precise question with evidence and recommendation. A material decision may change the authorized scope only after the user answers; routine corrections do not require repeated approval. If the task or repository is genuinely ambiguous, clarify before mutation.
 
 Keep concise task notes with:
-- Current plan and actual human approval basis.
-- Authorized repositories, worktrees, branch/base, scope, and user-work exclusions.
-- Candidate version/context covered by validation and review; current changed-file/diff evidence.
-- Finished/pending assignments, findings, attempted corrections, and next hypothesis.
-- Existing PR identity and observed CI state.
+- Original task invocation, authorization boundary and material product decisions.
+- Authorized repositories, worktrees, branch/base and user-work exclusions.
+- Candidate version/diff covered by actual validation and independent review.
+- Completed work, pending roles, defects, correction attempts and next hypothesis.
+- Existing task Draft PR identity, head/base and observed CI state.
 
-The transcript is adequate while the full task remains accessible. For long runs or pauses, checkpoint the same material to an **already-authorized** task scratch location with a readable task name, and record its path. Never modify protected `.git` or agent-config directories just to save state, widen permissions for checkpointing, or include state in the product PR. If no persistent location is permitted, provide a compact recovery note in the conversation. Do not promise automatic cross-session recovery from inaccessible notes.
+The conversation suffices while accessible. For long runs, checkpoint only in an already-authorized scratch location; otherwise give a compact resume note. Do not modify protected `.git`, installed skills or agent configuration for checkpointing or commit task state in the product PR. Do not promise unattended continuation after the session ends.
 
-On resume, inspect live Git and provider state. Use the checkpoint as a locator, not proof that the candidate still matches. Check for staged/unstaged/new changes, rebases/base changes performed externally, user edits, and existing PR updates. Old validation/review cannot authorize a different candidate. Preserve unaffected completed work and restart at the earliest invalid/incomplete phase.
+On resume, inspect current Git/provider state. Treat notes as pointers, not proof that branch, candidate, tests, review or PR are unchanged. Preserve unrelated user edits, reuse only applicable evidence, and restart at the earliest invalid gate. If changes cannot be isolated safely, stop only the affected work for a decision.
 
-Before mutating, revalidate ownership and active scope. If a user change is separable, leave it alone; if inseparable, stop only the affected work and ask for the necessary decision. A budget interruption is PAUSED, not a product defect. A lack of new evidence after repeated attempts calls for a new diagnostic hypothesis or an appropriate model escalation, not identical repeated edits.
-
-At any stop, explain what remains, why it cannot safely proceed, and the resume point. Only ask for the missing decision/action; do not request an unchanged approval again.
+A runtime interruption is PAUSED, not a design defect. Repeated failure without progress calls for new diagnostics or appropriate model escalation, not identical retries. At any stop, explain remaining work and ask only for the missing decision or permission.
