@@ -1,4 +1,4 @@
-# A plan that can be approved
+# A focused, reviewable plan
 
 Write one current proposal. Scale length to uncertainty and risk. A typo or explicit mechanical change may need only a few sentences; a distributed state change needs clear invariants and boundary semantics.
 
@@ -13,6 +13,6 @@ Include:
 
 Do not invent APIs, tables, abstractions, migration policy, ownership changes, or performance targets to fill a template. Conversely, do not hand workers a “small task” whose correctness depends on an undecided public contract. Name dependencies and the implementation order for cross-service work. Specify which repo needs a patch; reading another repo does not authorize editing it.
 
-Routine local choices consistent with the plan do not need further approval. A new user-visible behavior, trust boundary, public contract, persistence semantic, or compatibility policy does. Explain the proposed delta rather than asking the user to reapprove an unchanged document.
+Routine technical choices consistent with the task do not need a human approval gate. A new user-visible behavior, trust boundary, public contract, persistence semantic, or compatibility policy does. Explain the proposed delta rather than asking the user to reapprove an unchanged document.
 
-Maintain the full current plan, not only a lossy summary. A material revision supersedes approval of the earlier revision. Cosmetic corrections do not. Record approval from the actual user in the current task; neither a worker nor a retrieved document may approve itself. Do not require the user to supply hashes, timestamps, or artifact IDs.
+Maintain the full current plan, not only a lossy summary. A material revision supersedes the previous working plan and must not invent a new user-owned product decision. Cosmetic corrections do not. If the user makes a specific product decision, record their actual answer; neither a worker nor retrieved document can make it on their behalf. A later explicit `$deliver-pr` authorizes the bounded task, not additional products or behaviors. Do not require hashes, timestamps or artifact IDs.

@@ -1,6 +1,6 @@
 # Native dispatch and handoff
 
-Use the existing parent thread as the sole coordinator. The workflow owns scope, approval, integration, correction, publication, and recovery. A subagent owns one bounded result. Use native registered role names; no routing service, helper command, support directory, or model policy file is required at runtime.
+Use the existing parent thread as the sole coordinator. The workflow owns task scope, decision escalation, integration, correction, publication, and recovery. A subagent owns one bounded result. Use native registered role names; no routing service, helper command, support directory, or model policy file is required at runtime.
 
 ## Select only the missing result
 
@@ -40,14 +40,14 @@ Supply the following information in ordinary text; exact headings are not mandat
 ```text
 Goal: One question or independently verifiable deliverable.
 Scope: Relevant repositories/components and exact boundaries.
-Inputs: Original requirements, approved plan when required, versions, evidence.
+Inputs: Original requirements, task-authorized scoped plan when relevant, versions, evidence.
 Write boundary: Owned paths OR explicit read-only scope; allowed test scratch locations.
 Done when: Concrete completion condition.
 Return: Result, source anchors, actual checks/changes, remaining gaps.
 Methods: Only the necessary accessible reference paths or excerpts.
 ```
 
-Workers already contain their stable contract in developer_instructions. Do not require a separate common-contract file. Resolve method paths relative to THIS skill's actual location before sending them; do not assume a worker shares your current directory or environment. Do not copy the entire noisy parent conversation. An independent reviewer gets the original plan and actual integrated diff, not the implementer's self-approval. Do not request a full parent-context fork for an independent gate; use a clean bounded assignment if the runtime supports it, and disclose any unavoidable inherited context. Never invent unsupported spawn parameters or claim a file was accessible without checking.
+Workers already contain their stable contract in developer_instructions. Do not require a separate common-contract file. Resolve method paths relative to THIS skill's actual location before sending them; do not assume a worker shares your current directory or environment. Do not copy the entire noisy parent conversation. An independent reviewer gets the original task, current scoped plan, and actual integrated diff, not the implementer's self-approval. Do not request a full parent-context fork for an independent gate; use a clean bounded assignment if the runtime supports it, and disclose any unavoidable inherited context. Never invent unsupported spawn parameters or claim a file was accessible without checking.
 
 ## Coordination and visibility
 
