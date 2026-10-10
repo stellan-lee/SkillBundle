@@ -3,14 +3,15 @@
 [中文说明](README.zh-CN.md)
 
 ```text
+$deliver-pr Describe the bounded engineering task  # end-to-end to Draft PR
+
+# Optional read-only planning:
 $investigate Describe the problem or change
-approve
-$deliver-pr
 ```
 
 Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
 
-Engineering 4.4.0 contains only `investigate` and `deliver-pr`. The deviceShifu
+Engineering 4.5.0 contains only `investigate` and `deliver-pr`. The deviceShifu
 skill is now an [independent collection](../create-deviceshifu/README.md).
 If upgrading from engineering 4.1.0, its managed deviceShifu copy is backed up and
 removed (or its pre-bundle original restored). Then install the standalone collection
@@ -73,9 +74,9 @@ The optional `config/config.toml.example` contains only native global subagent s
 
 ## Workflow boundaries
 
-One parent owns scope, approval, integration and publication. Workers receive bounded assignments and do not recursively delegate. Roles are selected only when they supply missing evidence or a necessary result. Default to one writer per worktree. Freeze the candidate for validation and review. Independent reviewers do not fix their own findings. A changed candidate invalidates affected evidence.
+One parent owns task scope, decision escalation, integration and publication. Workers receive bounded assignments and do not recursively delegate. Roles are selected only when they supply missing evidence or a necessary result. Default to one writer per worktree. Freeze the candidate for validation and review. Independent reviewers do not fix their own findings. A changed candidate invalidates affected evidence.
 
-Investigation does not edit deliverable code. Delivery requires the current plan's explicit human approval and creates or updates Draft PRs only. No merge, deployment, release or destructive/history-rewriting Git actions. Required gate failures cannot be hidden by same-context self-review or model fallback.
+Investigation is explicitly read-only and optional. An explicit `$deliver-pr` for a bounded task authorizes the normal investigate/design/implement/review/Draft PR path without separate plan approval, subject to real repository and tool permissions. New product decisions, extra scope and unsafe operations still require authorization. Delivery creates or updates Draft PRs only. No merge, deployment, release or destructive/history-rewriting Git actions. Required gate failures cannot be hidden by same-context self-review or model fallback.
 
 ## Compatibility and verification
 
