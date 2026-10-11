@@ -15,7 +15,7 @@ import re
 import subprocess
 from dataclasses import replace
 from .catalog import catalog, companions, make_plan
-from . import ui
+from . import ui, user_agents
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = {"engineering": "--repo", "deck": "--project", "skill": "--project"}
@@ -147,6 +147,16 @@ def execute(root: Path, registry: dict, names: list[str], args: argparse.Namespa
     if codex_home:
         env["CODEX_HOME"] = str(Path(codex_home).expanduser().resolve())
 
+    # Preflight the shared user-level policy before any collection writes.
+    if args.user and args.action in ("install", "update"):
+        try:
+            message = user_agents.preflight(root, env)
+        except (OSError, ValueError) as exc:
+            print(f"User AGENTS.md preflight failed: {exc}", file=sys.stderr)
+            return 1
+        if not getattr(args, "from_tui", False):
+            print(f"[user AGENTS.md] {message}", flush=True)
+
     def run(name: str, dry_run: bool) -> int:
         label = "preview" if dry_run else args.action
         quiet = getattr(args, "from_tui", False)
@@ -206,6 +216,14 @@ def execute(root: Path, registry: dict, names: list[str], args: argparse.Namespa
     if failed:
         print(f"Status failed for: {', '.join(failed)}", file=sys.stderr)
         return 1
+    if args.user and args.action in ("install", "update") and not args.dry_run:
+        try:
+            print(f"[user AGENTS.md] {user_agents.install(root, env)}", flush=True)
+            if (user_agents.destination(env).parent / "AGENTS.override.md").is_file():
+                print("[user AGENTS.md] Note: AGENTS.override.md takes precedence in Codex.", flush=True)
+        except (OSError, ValueError) as exc:
+            print(f"User AGENTS.md installation failed: {exc}; completed collections remain installed.", file=sys.stderr)
+            return 1
     return 0
 
 
@@ -271,6 +289,11 @@ def preview(root, registry, args, plan, links):
                                 env=environment(args), capture_output=True, text=True)
         if result.returncode:
             errors.append(f'Conflict/preflight failed [{name}]: {result.stderr.strip()} {result.stdout.strip()}')
+    if args.user and args.action in ("install", "update"):
+        try:
+            lines.append("User Codex AGENTS.md: " + user_agents.preflight(root, environment(args)))
+        except (OSError, ValueError) as exc:
+            errors.append(f"User AGENTS.md preflight failed: {exc}")
     lines.extend(errors)
     return lines, not errors
 
