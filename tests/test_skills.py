@@ -204,6 +204,55 @@ class CommandTests(unittest.TestCase):
         self.call("uninstall", "all", "--user")
         self.assertFalse((self.home / ".agents/skills/deck").exists())
 
+    def test_user_agents_installed_only_at_user_scope_and_dry_run(self):
+        target = self.home / ".codex/AGENTS.md"
+        source = ROOT / "skillbundle/config/AGENTS.md"
+        before = snapshot(self.home)
+        self.call("install", "engineering", "--user", "--dry-run")
+        self.assertEqual(snapshot(self.home), before)
+        self.project_call("install", "deck")
+        self.assertFalse(target.exists())
+        self.call("install", "engineering", "--user")
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+        before = snapshot(self.home / ".codex")
+        self.call("install", "engineering", "--user")
+        self.assertEqual(snapshot(self.home / ".codex"), before)
+        self.call("uninstall", "engineering", "--user")
+        # Global instructions are left intact by uninstall.
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+
+    def test_user_agents_prior_content_backed_up_on_install_and_update(self):
+        codex = self.home / ".codex"
+        codex.mkdir()
+        target = codex / "AGENTS.md"
+        target.write_text("personal instructions\\n")
+        self.call("install", "deck", "--user", "--dry-run")
+        self.assertEqual(target.read_text(), "personal instructions\\n")
+        self.assertFalse((codex / "skillbundle-backups").exists())
+        self.call("install", "deck", "--user")
+        source = ROOT / "skillbundle/config/AGENTS.md"
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+        backups = list((codex / "skillbundle-backups").glob("AGENTS-*.md"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(), "personal instructions\\n")
+        target.write_text("edited after installation\\n")
+        self.call("update", "deck", "--user")
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+        self.assertEqual(len(list((codex / "skillbundle-backups").glob("AGENTS-*.md"))), 2)
+        self.assertTrue(any(p.read_text() == "edited after installation\\n"
+                            for p in (codex / "skillbundle-backups").glob("AGENTS-*.md")))
+
+    def test_user_agents_symlink_collision_preflight_blocks_bundle(self):
+        outside = self.root / "outside-instructions.md"
+        outside.write_text("do not change")
+        codex = self.home / ".codex"
+        codex.mkdir()
+        (codex / "AGENTS.md").symlink_to(outside)
+        before = snapshot(self.home)
+        self.call("install", "engineering", "--user", success=False)
+        self.assertEqual(snapshot(self.home), before)
+        self.assertEqual(outside.read_text(), "do not change")
+
     def test_custom_codex_home_flag_and_relative_environment(self):
         self.env["CODEX_HOME"] = "environment codex"
         self.call("install", "all", "--user")
