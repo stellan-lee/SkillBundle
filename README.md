@@ -124,6 +124,8 @@ Choose `--user` or `--project PATH` explicitly for every local operation.
 | `--user` | `~/.agents/skills/` | `$CODEX_HOME/agents/`, default `~/.codex/agents/` |
 | `--project PATH` | `PATH/.agents/skills/` | `PATH/.codex/agents/` |
 
+Global `AGENTS.md` is installed **only** by `install` or `update` with `--user`, including selective installations. It is not installed into project directories, and uninstall deliberately leaves it in place so it cannot remove user-wide instructions unexpectedly. Existing content is backed up before replacement.
+
 ```sh
 ./skills install all --project /absolute/path/to/existing-project
 ./skills update all --project /absolute/path/to/existing-project
@@ -133,7 +135,7 @@ Choose `--user` or `--project PATH` explicitly for every local operation.
 `--codex-home` overrides the environment for a user installation; skills still go
 under `~/.agents/skills/`. Use the same target for subsequent updates and uninstalls.
 Installing the same skill names at both scopes may create duplicate discovery.
-Your existing `config.toml` and `AGENTS.md` are left unchanged.
+Your existing `config.toml` is left unchanged. For `install` and `update` with `--user`, the root command also installs this repository's `skillbundle/config/AGENTS.md` into `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). An existing different file is first copied to `$CODEX_HOME/skillbundle-backups/AGENTS-<unique>.md`; identical files are left untouched. `--dry-run` only previews this change. `--project`, `status`, and `uninstall` never modify the global file. If `AGENTS.override.md` exists, Codex uses that override instead.
 
 ## Conflicts, edits, and backups
 
