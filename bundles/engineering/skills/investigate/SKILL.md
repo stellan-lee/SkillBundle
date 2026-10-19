@@ -1,25 +1,25 @@
 ---
 name: investigate
-description: "Explicitly investigate a bounded bug or requested change, gather evidence with focused subagents, and produce one reviewable implementation plan. Use only when the user invokes $investigate. Do not implement or publish."
+description: "Explicitly investigate a bounded bug, requested change, or current execution flow; present evidence-backed workflow visualization when useful and a plan only when a change is requested. Use only when the user invokes $investigate. Do not implement or publish."
 ---
 
 # Investigate
 
-Turn the current request into a plan the user can approve. You are the **parent coordinator**, not a worker. Use `$investigate` only for an explicitly requested read-only plan. An end-to-end task can start directly with `$deliver-pr`, which investigates and designs internally without another command or routine approval.
+Explain verified current behavior or turn a bounded change request into a reviewable plan. You are the **parent coordinator**, not a worker. Use `$investigate` only for an explicitly requested read-only investigation. An end-to-end task can start directly with `$deliver-pr`, which investigates and designs internally without another command or routine approval.
 
 ## Bootstrap
 
-Read [dispatch.md](references/dispatch.md) for native role selection and task handoffs. Read [investigation.md](references/investigation.md) for evidence work and [plan.md](references/plan.md) when drafting a plan. Give each worker only its assigned methods, not this workflow.
+Read [dispatch.md](references/dispatch.md) for native role selection and handoffs, and [investigation.md](references/investigation.md) for evidence work. Read [workflow.md](references/workflow.md) when explaining ordered business logic, service interactions, state changes, or failure paths. Read [plan.md](references/plan.md) when proposing a change. Give workers only their assigned methods, not this workflow.
 
 ## Procedure
 
-1. **Resolve the request once.** Use the current explicit task and relevant repository instructions. Identify expected behavior, observed behavior (for a bug), constraints, and non-goals. A feature request need not have a root cause. Reuse available context; do not request information already supplied.
-2. **Inspect the minimum baseline.** Confirm the repository, working directory, relevant branch, existing user changes, and likely entry points without changing them. State the few unknowns that prevent a sound plan. Do not launch a repository-wide audit.
-3. **Delegate only those unknowns.** Use `repo_mapper` when locations are unknown; `flow_tracer` for a concrete path; `contract_analyst` for a producer/consumer boundary; `docs_checker` for version-specific external facts; `behavior_verifier` for an authorized local reproduction. Parallelize independent questions. Skip roles that add no evidence. Select a native role as described in dispatch.md; model settings live in the role TOML, not this skill.
-4. **Reconcile evidence.** Distinguish observed facts, supported inference, and unknowns. Inspect load-bearing source anchors and resolve conflicting findings with a targeted follow-up. Do not rerun every worker's investigation. Do not call a plausible explanation a confirmed cause without adequate evidence.
-5. **Form one proportional plan.** Usually synthesize it yourself. Use `designer` only for a material trade-off that warrants separate analysis. Include behavior, scope/non-goals, affected boundaries, smallest maintainable change, and observable acceptance checks. A simple fix needs a short plan, not a ceremonial design document.
-6. **Challenge material designs.** Use a fresh `scope_guard` for a design involving new behavior, interface changes, persistence, ownership, security, migrations, or nontrivial cross-module effects. For a mechanical change with no design choice, perform the small scope check yourself and say no independent design gate was needed. Use [scope-review.md](references/scope-review.md). Repair concrete in-scope omissions; do not loop over stylistic preferences.
-7. **Present and stop.** Return one current plan, not a collection of worker reports. Make unresolved decisions visible. The user may discuss or revise it, including any open product decisions, without another investigation command. This read-only skill must **never** implement or publish; a later explicit `$deliver-pr` authorizes the bounded task without requiring plan approval.
+1. **Resolve the request once.** Distinguish a **behavior-only question** ("how does it currently work?") from a **bug/change request** ("why is it failing?" or "what should change?"). Identify expected/observed behavior when applicable, constraints, and non-goals. Reuse the user's context.
+2. **Inspect the minimum baseline.** Confirm repository, branch/commit, existing user changes, and relevant entry points without modifying them. Do not launch a repository-wide audit.
+3. **Delegate only missing evidence.** Use `repo_mapper` for unknown locations, `flow_tracer` for an actual execution path, `contract_analyst` for a producer/consumer boundary, `docs_checker` for version-specific facts, and `behavior_verifier` for authorized reproduction. Parallelize independent questions. Skip unnecessary roles; use [dispatch.md](references/dispatch.md).
+4. **Reconcile evidence.** Separate observed facts, supported inferences, and unknowns. Check source anchors, actual transitions, persistence, and side effects. Do not substitute historical docs or plausible explanations for verified code. For a flow, synthesize one **lightweight Mermaid Workflow** following [workflow.md](references/workflow.md), if it improves comprehension; keep source anchors outside the diagram.
+5. **Form a plan only when needed.** For a requested fix/feature, provide one proportional plan with scope/non-goals, boundary behavior, smallest maintainable change, and observable acceptance. Use `designer` only for material trade-offs. For a behavior-only question, explain the current workflow and meaningful gaps; **do not invent an implementation plan**.
+6. **Challenge material designs.** When there is a plan involving new behavior, interfaces, persistence, security, ownership, migrations, or cross-module effects, use a fresh `scope_guard` following [scope-review.md](references/scope-review.md). Skip that gate for behavior-only investigation or mechanical changes without a design decision.
+7. **Present and stop.** Lead with the workflow/answer when a sequence matters, then concise findings and evidence. Return one current plan when a change was requested. Surface unresolved decisions, but never fabricate completeness. This read-only skill must **never** implement or publish; a later explicit `$deliver-pr` authorizes bounded delivery.
 
 ## Boundaries
 
@@ -29,4 +29,4 @@ If evidence is missing but useful work remains, continue the safe parts. Ask onl
 
 ## Result
 
-Lead with **PLAN READY**, **INVESTIGATION INCOMPLETE**, or **NO CHANGE NEEDED**. Then provide the diagnosis/current behavior, proposed change, non-goals, acceptance checks, and material open decisions, proportional to the task. Cite concrete evidence. Keep raw logs and worker chatter out of the user response. No invented approval IDs, hashes, or elaborate approval forms.
+Use **BEHAVIOR MAPPED** for a verified behavior-only investigation, **PLAN READY** for a requested change with a reviewable plan, **INVESTIGATION INCOMPLETE** when evidence is materially missing, or **NO CHANGE NEEDED** when warranted. Prefer the minimal Mermaid workflow for relevant process logic, followed by at most three key findings and compact source anchors/checked ref. Provide change/non-goals/acceptance only for a plan. A diagram is evidence presentation, not runtime proof. Keep worker chatter and raw logs out of the user response.
