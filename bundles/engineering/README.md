@@ -11,7 +11,11 @@ $investigate Describe the problem or change
 
 Two self-contained workflow skills, ten specialist responsibilities, and eight native `_deep` variants for difficult/high-risk work. A variant replaces its base role; it is not another workflow step.
 
-Engineering 4.5.0 contains only `investigate` and `deliver-pr`. The deviceShifu
+Engineering 4.5.1 contains only `investigate` and `deliver-pr`. The
+`investigate` skill now presents concise evidence-grounded Mermaid workflows for
+execution-flow questions (and skips them for static facts). Its visualization
+rules live in [workflow.md](skills/investigate/references/workflow.md); the skill
+remains read-only and creates an implementation plan only when a change is requested. The deviceShifu
 skill is now an [independent collection](../create-deviceshifu/README.md).
 If upgrading from engineering 4.1.0, its managed deviceShifu copy is backed up and
 removed (or its pre-bundle original restored). Then install the standalone collection
