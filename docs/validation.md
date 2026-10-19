@@ -1,3 +1,36 @@
+# Investigate workflow visualization — change validation
+
+Date: 2026-10-19. Scope: engineering 4.5.1; evidence-grounded, optional
+Mermaid flowcharts for `$investigate` without new runtime tools or roles.
+
+## Checks performed on the connected GitHub branch
+
+- 12 focused content/invariant checks **passed**: frontmatter, skill line budget,
+  self-contained reference link, read-only behavior-only result, explicit invocation,
+  Mermaid example, 5–9/12 node guidance, evidence rules, distinct publication/runtime
+  states, test addition, version alignment, and no model binding.
+- GitHub base/head comparison showed 11 commits and only the scoped skill,
+  evaluation/test, version and documentation changes.
+- Python unit suites, structural validator and actual Codex skill invocation:
+  **NOT RUN**. The working container cannot resolve github.com to check out the
+  private repository; connector-based file reads/writes are not a local checkout.
+  Do not infer behavioral validation from the focused checks above.
+
+## Required follow-up validation
+
+From a checkout of this branch, run
+`PYTHONDONTWRITEBYTECODE=1 python3 bundles/engineering/scripts/validate.py`,
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bundles/engineering/tests -v`
+and `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`.
+Then pilot an explicit `$investigate` on (1) a multi-service execution flow,
+(2) a diagnosis-only question and (3) a static config fact. Check that only the
+first case needs the Mermaid diagram and no plan is invented for read-only questions.
+
+The remaining sections record older release validation and must not be presented
+as checks of engineering 4.5.1.
+
+---
+
 # Interactive and selective installation validation
 
 Date: 2026-09-19. Scope: approved [interactive installation design](design/interactive-selective-installation.md),

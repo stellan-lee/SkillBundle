@@ -8,7 +8,7 @@ engineering and deck install custom agents.
 
 | Collection | Version | Skills | Custom agents |
 | --- | --- | --- | --- |
-| [engineering](bundles/engineering/README.md) | 4.4.0 | `investigate`, `deliver-pr` | 18 |
+| [engineering](bundles/engineering/README.md) | 4.5.1 | `investigate`, `deliver-pr` | 18 |
 | [deck](bundles/deck/README.md) | 1.2.0 | `deck`, `deck-review` | 4 |
 | [create-deviceshifu](bundles/create-deviceshifu/README.md) | 1.2.0 | `create-deviceshifu` | 0 |
 

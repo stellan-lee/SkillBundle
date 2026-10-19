@@ -1,6 +1,6 @@
 interface:
   display_name: "Investigate"
   short_description: "Investigate and prepare a focused plan"
-  default_prompt: "Use $investigate on the current task. Gather only necessary evidence, delegate focused questions, and present one plan for approval. Do not implement."
+  default_prompt: "Use $investigate to trace the current task using focused evidence. For process logic, show a compact source-grounded Mermaid workflow. For a requested fix or feature, provide a reviewable plan. Stay read-only."
 policy:
   allow_implicit_invocation: false

@@ -96,6 +96,19 @@ class BundleTests(unittest.TestCase):
             self.assertIn('task-authorized', a)
             self.assertEqual(tomllib.loads(a)['developer_instructions'], tomllib.loads(b)['developer_instructions'])
 
+    def test_investigation_workflow_visualization_contract(self):
+        investigation = (ROOT/'skills/investigate/SKILL.md').read_text()
+        workflow = (ROOT/'skills/investigate/references/workflow.md').read_text()
+        self.assertIn('[workflow.md](references/workflow.md)', investigation)
+        self.assertIn('BEHAVIOR MAPPED', investigation)
+        self.assertIn('do not invent an implementation plan', investigation)
+        self.assertIn('flowchart TD', workflow)
+        self.assertIn('5–9 nodes', workflow)
+        self.assertIn('source anchors', workflow)
+        self.assertIn('Do not imply `DEPLOYED` equals running', workflow)
+        _, payload = m.package_payload(ROOT)
+        self.assertIn('references/workflow.md', payload['skill:investigate'].files)
+
     def test_native_defaults_and_deep_variants(self):
         for name in m.ROLES:
             data = tomllib.loads((ROOT/'subagents'/f'{name}.toml').read_text())
