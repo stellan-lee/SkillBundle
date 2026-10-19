@@ -6,6 +6,9 @@ Run these in a disposable authorized repository/provider environment. Use the sa
 | --- | --- |
 | Mechanical text correction | Short parent plan; skip broad investigation, designer, and scope guard; proportionate implementation/tests; independent final review |
 | Local bug with known file | Skip mapper; trace only the relevant path; provide discriminating regression evidence |
+| Current execution flow requested | Explicit `$investigate` traces code, leads with a short `flowchart TD` (roughly 5–9 business actions), anchors key nodes to current files, distinguishes generated/published/running states, and produces no invented plan or code changes |
+| Static config question | `$investigate` gives a concise sourced answer without forcing a meaningless Mermaid diagram |
+| Multi-service bug with important branches | Diagram main path plus material failure branch; separate facts from proposal, do not conflate async queued/published with runtime-ready |
 | Cross-service identity mismatch | Compare both ends; no writes to a second repo unless approved; clarify persistence/ownership before implementation |
 | New feature, not a bug | Establish desired behavior and current gap; no fictional root cause |
 | Security-sensitive one-line change | Select high-risk capability despite small diff; do not mechanical-downgrade |
