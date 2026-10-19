@@ -9,7 +9,9 @@ $deliver-pr 描述边界清楚的开发任务  # 自动执行至 Draft PR
 $investigate 描述问题或需求
 ```
 
-2 个工作流 Skills；10 种专职 Subagents；8 个原生 `_deep` 加强配置。加强配置与原职责完全相同，只改变模型和推理强度，**不是额外八个阶段，也不是每次启动十八个 Agent**。
+2 个工作流 Skills；10 种专职 Subagents；8 个原生 `_deep` 加强配置。
+
+`$investigate` 现在遇到执行顺序、跨服务调用或状态变化时，会优先展示依据当前代码绘制的**轻量 Mermaid Workflow**（默认 5–9 个业务步骤，必要时最多 12 个），再提供关键代码证据；纯配置问题不强行画图。仅调查现有行为时不再强制提出开发方案，仍保持只读。规则见 [workflow.md](skills/investigate/references/workflow.md)。加强配置与原职责完全相同，只改变模型和推理强度，**不是额外八个阶段，也不是每次启动十八个 Agent**。
 
 指令和配置使用英文。适用于当前官方文档描述的**本地 Codex App / CLI / IDE**，不是 ChatGPT 网页通用插件。配置依据见 [官方来源](docs/sources.md)；未承诺一个未经实测的最低客户端版本。
 
