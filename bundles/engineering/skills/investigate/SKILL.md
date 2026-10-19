@@ -13,7 +13,7 @@ Read [dispatch.md](references/dispatch.md) for native role selection and handoff
 
 ## Procedure
 
-1. **Resolve the request once.** Distinguish a **behavior-only question** ("how does it currently work?") from a **bug/change request** ("why is it failing?" or "what should change?"). Identify expected/observed behavior when applicable, constraints, and non-goals. Reuse the user's context.
+1. **Resolve the request once.** Distinguish a **behavior/diagnosis-only question** ("how does it work?" or "why did it fail?") from a **requested fix/feature** ("change this behavior"). Identify expected/observed behavior when applicable, constraints, and non-goals. Reuse the user's context.
 2. **Inspect the minimum baseline.** Confirm repository, branch/commit, existing user changes, and relevant entry points without modifying them. Do not launch a repository-wide audit.
 3. **Delegate only missing evidence.** Use `repo_mapper` for unknown locations, `flow_tracer` for an actual execution path, `contract_analyst` for a producer/consumer boundary, `docs_checker` for version-specific facts, and `behavior_verifier` for authorized reproduction. Parallelize independent questions. Skip unnecessary roles; use [dispatch.md](references/dispatch.md).
 4. **Reconcile evidence.** Separate observed facts, supported inferences, and unknowns. Check source anchors, actual transitions, persistence, and side effects. Do not substitute historical docs or plausible explanations for verified code. For a flow, synthesize one **lightweight Mermaid Workflow** following [workflow.md](references/workflow.md), if it improves comprehension; keep source anchors outside the diagram.
