@@ -2,7 +2,7 @@
   "engineering": {
     "path": "bundles/engineering",
     "adapter": "engineering",
-    "description": "Investigate changes and deliver approved work through a draft PR",
+    "description": "Understand requirements read-only, then deliver by user intent to a draft PR",
     "agents_dir": "subagents"
   },
   "deck": {

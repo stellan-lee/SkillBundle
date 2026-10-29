@@ -1,6 +1,6 @@
 interface:
   display_name: "Deliver PR"
-  short_description: "Autonomous task delivery to Draft PR"
-  default_prompt: "Use $deliver-pr for the current bounded engineering task. Investigate, design minimally, implement, validate, independently review, correct and create/update a Draft PR without routine approval. Escalate only genuine product decisions or authorization boundaries. Never merge or deploy."
+  short_description: "Understand first, then deliver a Draft PR"
+  default_prompt: "Use $deliver-pr for the current task. First inspect the relevant repository read-only and establish clear Goal, Expected Behavior, Scope and Acceptance Criteria. Stop and clarify blockers before any writes. Preserve delivery intent and continue automatically once clear. Implement, test, independently review and create/update a Draft PR without a Design Doc or design approval. Never merge or deploy."
 policy:
   allow_implicit_invocation: false

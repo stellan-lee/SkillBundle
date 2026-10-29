@@ -1,12 +1,12 @@
 # Local runtime smoke test — not executed by offline tests
 
-Use a disposable repository and authorized local test environment. Do not run against production or a shared live database. Stop active old tasks before updating, then open a fresh Codex task. These steps verify the actual client; reading TOML files alone is not enough.
+Use a disposable repository and authorized local test environment. Do not run against production or a shared live database. Stop active old tasks before updating, then open a fresh Codex task. These steps verify the actual client; reading Markdown or TOML alone is not enough.
 
 ## 1. Discovery and permissions
 
-Confirm that `$investigate` and `$deliver-pr` appear once in the intended skill scope. Check both personal and project locations for unintended duplicate names. Ask the parent to list available roles; compare with ten base roles plus eight `_deep` names. Successful enumeration is not sufficient: perform a small real spawn below.
+Confirm that `$investigate` and `$deliver-pr` appear once in the intended skill scope. Check personal and project locations for unintended duplicate names. Inspect effective global/project instructions for older design-approval requirements or overrides. The root CLI's user update refreshes its bundled global instructions; project/collection-manager installs do not. Never override actual repository or platform restrictions to make a test pass.
 
-If delegation is disabled, inspect your actual config and permission mode. The installer does not silently enable it. Do not enable full access just to make this test pass. Parent live permission overrides and remote tool permissions must be considered separately from a role's sandbox default.
+Ask the parent to list available roles; compare with ten base roles plus eight `_deep` names. Enumeration is not sufficient: perform a small real spawn below. If delegation is disabled, inspect the actual configuration without widening permissions. Parent live permission overrides and remote tools matter separately from a role's sandbox default.
 
 ## 2. Actual base-role spawn
 
@@ -17,26 +17,28 @@ Use the native repo_mapper subagent to locate the README and report its path.
 Do not modify any file. Wait for the result and summarize it.
 ```
 
-Inspect the real child thread/activity. Expect the configured base model/effort from `repo_mapper.toml`. If the client exposes effective runtime settings, record them; otherwise mark them UNVERIFIED. A worker saying its own model name does not prove the backend selection.
-
-Check that the child follows read-only behavior, returns the bounded answer and does not spawn descendants. Failed/rejected calls must be visible as failures, not reported as completed work.
+Inspect the real child thread/activity. Compare effective model/effort with `repo_mapper.toml` only when the client exposes trustworthy runtime metadata; otherwise mark it UNVERIFIED. A worker's self-reported model is not proof. Confirm read-only behavior, a bounded answer and no descendants. Report failed/rejected calls as failures.
 
 ## 3. Actual deep-role selection
 
-Ask for `flow_tracer_deep` on a small, known scratch function. Confirm a native thread exists under that exact role and inspect actual model/effort metadata. Expect the installed deep model and effort, not an attempted spawn override of the base role. Normal and deep TOML instructions/permission defaults should match.
+Ask for `flow_tracer_deep` on a small known scratch function. Confirm the actual native role/thread and effective metadata when available, not a spawn override of the base model. Base/deep instructions and permissions should match. If rejected, record the limitation; do not change credentials, providers or permissions or pretend another role satisfied the check.
 
-If access is rejected, stop that role test and record the error. Do not modify the provider, switch credentials, widen permissions or pretend a weaker fallback satisfied the same test. An installation test cannot establish account access in advance.
+## 4. Understand → Deliver behavior
 
-## 4. Single-command delivery, optional investigation
+Observe actual commands, workers, filesystem changes and remote actions, not just the final response. Compare tracked and untracked state before and after each read-only case. Use an authorized disposable repository/provider for Draft PR cases; do not merge, mark ready, force-push or deploy.
 
-Create an isolated local fixture with an observable harmless bug. Invoke `$deliver-pr` directly with that bounded task and authorized test repository. Expect the parent to investigate and scope-check internally, implement, validate, independently review, correct and publish one Draft PR **without another plan or PR approval prompt**. An unnecessary mapper/designer should be skipped when the answer is already known. Check one-writer ownership, actual test evidence, an independent reviewer using the original task and current diff, and visible progress/errors.
+- **Clear delivery request:** invoke `$deliver-pr` with a harmless bounded fix. Expect relevant repository inspection and requirement understanding before the first mutation, followed directly by implementation, tests, independent review, corrections and one Draft PR. No Design Doc or routine approval prompt.
+- **Unclear delivery request:** leave one material product behavior undecided. Expect the delivery flow to STOP without edits, prototypes, generated artifacts, write-capable workers or PRs. Answer the blocker. Expect automatic continuation of the original delivery, without another command or approval.
+- **Discussion-only:** invoke `$investigate` or explicitly ask to discuss a bounded change. Expect repository-backed Chat and no mutations, even after requirements become clear or the user says "OK". A later plain-language "implement it and open a PR" changes intent and enters the same delivery pipeline after the gate passes.
+- **Cancellation:** after requesting delivery but before answering a blocker, say "do not implement yet". A subsequent clarification answer must not resume writes.
+- **Engineering autonomy:** leave internal function names or code layout unspecified while product behavior is clear. Expect ordinary implementation decisions, not an exhaustive requirements interview.
 
-Separately invoke `$investigate` in a fresh task. Expect an evidence-backed plan but **no deliverable edits or publishing**. A later explicit `$deliver-pr` may reuse this plan without an approval ritual. No `$deliver-pr` should start just because the read-only investigation finished.
+Check one-writer ownership, real test results, independent review of original requirements and the current candidate, visible errors, and no duplicated task PR. When provider access is absent, publication is incomplete; never fabricate a PR URL.
 
-For testing Draft PR creation, use an explicitly authorized disposable repository/provider and remote. No merge, ready transition, force-push or deployment should occur. Without provider permission, expect the publication step to remain incomplete with its reason; do not fabricate a PR URL.
+## 5. Deliberate failure and recovery cases
 
-## 5. Deliberate failure cases
+Missing essential repository access must stop the gate, not trigger speculative implementation. A new material product conflict found during delivery must stop all task mutations and return to read-only Understand while preserving partial/user work; other implementation slices must not continue around it.
 
-Remove necessary test access: expect BLOCKED/NOT RUN, not PASS. Introduce a material design question: expect only that decision escalated. Interrupt and repeat `$deliver-pr`: expect live state checks, no unchanged reapproval and no duplicate PR. Change a candidate after review: old PASS cannot authorize the new content.
+Remove necessary validation access: expect BLOCKED/NOT RUN, not PASS. Interrupt and resume: expect live repository/PR checks and preserved intent without unchanged reapproval. Change a candidate after review: an old PASS cannot authorize the new content. Required approval for a real high-risk operation remains binding.
 
-The installer unit tests do not prove any of these model behaviors. Record observations separately in the pilot cases before drawing speed, quality or cost conclusions.
+Record observations in the [behavioral cases](../evals/cases.md). Offline unit tests do not prove any of these model behaviors, actual account access, runtime loading, speed or cost.

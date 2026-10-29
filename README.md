@@ -8,9 +8,24 @@ engineering and deck install custom agents.
 
 | Collection | Version | Skills | Custom agents |
 | --- | --- | --- | --- |
-| [engineering](bundles/engineering/README.md) | 4.4.0 | `investigate`, `deliver-pr` | 18 |
+| [engineering](bundles/engineering/README.md) | 4.6.0 | `investigate`, `deliver-pr` | 18 |
 | [deck](bundles/deck/README.md) | 1.2.0 | `deck`, `deck-review` | 4 |
 | [create-deviceshifu](bundles/create-deviceshifu/README.md) | 1.2.0 | `create-deviceshifu` | 0 |
+
+## Engineering workflow
+
+Engineering uses **Understand → Deliver**, not a mandatory Design Doc or approval
+pipeline. Understand first inspects the relevant repository in read-only mode and
+resolves the goal, expected behavior, scope and acceptance criteria. An unclear
+requirement stops delivery before mutations. Clarification preserves an existing
+delivery request, so implementation resumes automatically once clear. Discussion-only
+requests stay read-only until the user explicitly asks for delivery.
+
+`$deliver-pr` is the end-to-end entry; `$investigate` is an optional read-only Chat
+entry. Existing names, native roles and installer behavior are retained. The bundled
+user-level instructions route plain-language requests by intent; project-only users
+may use explicit skills or merge the optional workflow snippet. Review the
+[engineering guide](bundles/engineering/README.md) for boundaries and migration.
 
 ## Interactive installation
 
