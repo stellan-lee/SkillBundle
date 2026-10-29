@@ -1,7 +1,11 @@
 ## Optional SkillBundle workflow note
 
-Invoke `$deliver-pr` only when the user explicitly requests end-to-end delivery of a bounded task. It investigates, decides the smallest in-scope design, implements, validates, independently reviews and creates/updates a Draft PR without routine plan or shipping approval. Escalate only unresolved product/risk decisions or missing/unsafe authorization. Never merge or deploy.
+Use one intent-driven workflow: read-only Understand, then Deliver only when requirements are clear and the user has requested implementation. Inspect the relevant repository first. Establish Goal, Expected Behavior, Scope and Acceptance Criteria from the conversation and evidence; do not demand a Design Doc or approval artifact.
 
-Invoke `$investigate` only for an explicitly requested read-only investigation. It is optional, not a prerequisite for `$deliver-pr`. Neither workflow is invoked merely because this optional note exists. Repository/platform permissions and stricter rules are not overridden.
+An explicit request to implement/fix/deliver may select `$deliver-pr`; plain language is sufficient. Unclear requirements STOP all implementation and are clarified in Chat. Preserve the original delivery intent and automatically continue when clear, without another command. A discussion-only request stays read-only even when clear; an explicit later delivery request changes intent. "Do not implement yet" overrides prior delivery intent.
 
-Merge this note manually with existing instructions if appropriate; the installer never overwrites or appends to AGENTS.md.
+`$investigate` is the optional read-only exploration entry, not a mandatory predecessor. No project edits, experiments, generated documents or write-capable workers in Understand. Do not invoke either workflow merely because this note or a skill is installed. The packaged skills retain explicit-invocation metadata; this optional note provides natural-language routing without changing that discovery policy.
+
+Deliver implements, tests, independently reviews, corrects and creates/updates a Draft PR. Stop and return to Understand on newly discovered material ambiguity. Never merge or deploy. High-risk operations, repository rules and platform permissions remain separate authorization boundaries.
+
+Merge this note manually with existing instructions if appropriate. The collection manager does not install this snippet or modify AGENTS.md; the root CLI separately installs its bundled global instructions on user-scoped install/update. This snippet is not required for explicit `$investigate` / `$deliver-pr` use.

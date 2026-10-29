@@ -1,28 +1,80 @@
-# SkillBundle v4 — Native-first
+# SkillBundle v4.6 — Understand → Deliver
 
-**两个入口：正常开发直接交付，调查模式可选：**
+**两种使用路径，一条交付流程，不再生成 Design Doc 或等待设计审批。**
 
 ```text
-$deliver-pr 描述边界清楚的开发任务  # 自动执行至 Draft PR
+需求清楚 + 要求交付 → 只读检查相关仓库 → Deliver
+需求不清楚 + 要求交付 → Chat 澄清 → 自动进入同一条 Deliver
+只讨论 → 只读探索与讨论；即使需求清楚，也不自动实现
 
-# 可选：只读调查与方案
-$investigate 描述问题或需求
+Deliver = Implement → Test → Verify / Independent Review → Draft PR
 ```
 
-2 个工作流 Skills；10 种专职 Subagents；8 个原生 `_deep` 加强配置。加强配置与原职责完全相同，只改变模型和推理强度，**不是额外八个阶段，也不是每次启动十八个 Agent**。
+保留现有两个 Skill 名称：
 
-指令和配置使用英文。适用于当前官方文档描述的**本地 Codex App / CLI / IDE**，不是 ChatGPT 网页通用插件。配置依据见 [官方来源](docs/sources.md)；未承诺一个未经实测的最低客户端版本。
+```text
+$deliver-pr 描述要交付的任务
+$investigate 描述要讨论或调查的问题
+```
 
-v4.2.0 将 `create-deviceshifu` 移至[独立安装包](../create-deviceshifu/README.md)。
-从 v4.1.0 更新时，会备份并移除旧包管理的副本；如有安装前原件，则恢复原件。
-随后从仓库根目录运行 `./skills install create-deviceshifu --user` 单独安装。
-如果恢复了原件，请先将它移到其他位置，独立安装器不会覆盖未受其管理的目录。
+原本已经要求交付的任务，澄清后不需要再次输入 `$deliver-pr` 或说 Approved。纯讨论只有在用户明确要求实现后才切换；普通的“OK”不是执行授权。“先别实现”会覆盖之前的交付意图。
 
-## 交互式与按需安装（v4.4.0）
+根目录 CLI 自带的用户级 `skillbundle/config/AGENTS.md` 同步使用该规则，支持明确的自然语言交付请求，不要求固定命令。Skills 的名称与显式调用元数据保持不变。项目级可以手工合并 `config/AGENTS.md.snippet`，但显式调用两个 Skills 不依赖它。安装不代表授权任务执行。
 
-在仓库根目录运行 `./skills install`，选择整包模式或 Skill 模式。
-Skill 模式可跨包勾选一个或多个 Skills、Subagents，只安装所选项。
-也可直接运行：
+## Understand：先理解，只读检查
+
+对于现有项目，默认检查相关仓库指令、Git 状态、已有用户改动、相关实现、接口/配置与测试，再判断需求是否清楚。无需全仓审计。必要仓库不可访问时，说明缺失证据并停止交付，不能猜测现状；没有现有仓库的任务不虚构检查步骤。
+
+必须理解 **Goal、Expected Behavior、Scope、Acceptance Criteria**。这些是从对话与代码证据中获得的内部理解，不是让用户填写的模板，也不是需要保存和审批的新文档。
+
+存在关键产品行为、验收预期或范围歧义，就 **STOP**，在 Chat 中澄清。不能先做独立部分、猜默认行为，最后才在 PR 里披露假设。代码结构、函数命名等工程细节由 Codex 自行决定，不应变成用户的需求作业。
+
+Chat 阶段禁止改项目文件、写设计文档、做原型、生成 fixtures、安装依赖、创建分支/提交/PR，以及任何远端写操作。会写缓存或产物的测试/build/复现也不能运行。只委派只读分析，不启动 implementer、test_author 或 workspace-write behavior_verifier。
+
+实现过程中才发现关键歧义，则停止该任务的所有写操作，保留已有和用户的改动，回到 Understand。澄清后若交付意图仍然有效，就自动继续，不重新走审批。
+
+## Deliver：实现并验证实际结果
+
+在需求清楚且具有交付意图后，实现最小可维护改动，运行适用测试和仓库要求的检查，再独立审查完整候选。修复范围内的缺陷后重新测试和审查。`designer` 和 `scope_guard` 仍可用于必要的专项分析，但不是强制阶段，也不要求 Design Doc。
+
+默认同一 worktree 一个写入者；验证和 review 面向稳定候选。reviewer 不自己修复问题，旧候选的 PASS 不用于新候选。重复失败但没有进展时应更换诊断假设或如实说明阻塞，不能无限重复同一尝试。
+
+只创建/更新 Draft PR，不 merge、deploy、release、force-push、rebase、amend、reset 或 clean。移除设计审批不等于开放生产操作、破坏性动作或额外仓库写权限；真实的仓库规则、平台确认与高风险授权仍须遵守。不能伪造复现、测试、独立审查或模型身份。
+
+## 安装与更新
+
+管理脚本要求 Python 3.11+，仅使用标准库；工作流本身不依赖 Python 路由器。安装内容是 2 个 Skills、10 种专职角色及 8 个 `_deep` 配置；加强配置是同一职责的替代选项，不是额外阶段。
+
+从仓库根目录可以使用：
+
+```bash
+./skills install engineering --user
+./skills update engineering --user --dry-run
+./skills update engineering --user
+```
+
+或者在 `bundles/engineering` 目录使用独立管理器：
+
+```bash
+python3 scripts/manage.py install --user
+python3 scripts/manage.py update --user --dry-run
+python3 scripts/manage.py update --user
+python3 scripts/manage.py status --user
+python3 scripts/manage.py uninstall --user --dry-run
+python3 scripts/manage.py uninstall --user
+```
+
+项目级安装将 `--user` 换成 `--repo /absolute/path/to/project-root`；两个作用域独立，不要无意间安装同名副本。`update` 使用本地新版源码，不联网下载。未受管理的冲突不会被静默接管；明确要替换时才使用 `--replace`，它会先备份原件。
+
+独立 collection 管理器不改 `config.toml`、`AGENTS.md`、模型、MCP 或权限。根目录 CLI 对用户级操作另有既存的 AGENTS.md 安装/备份逻辑，详见根目录 README。此次修改更新的是该规则模板，不改变安装器行为，也不会直接更新你的个人安装。
+
+Skills 安装在 `$HOME/.agents/skills`；角色在 `$CODEX_HOME/agents`，未设置 CODEX_HOME 时为 `~/.codex/agents`。项目级对应 `.agents/skills` 与 `.codex/agents`。Skill 内的 `agents/openai.yaml` 是调用元数据，不是独立角色 TOML。
+
+安装或更新后开启新任务，并按 [运行检查](docs/runtime-smoke-test.md) 核实真实加载和权限。部分安装如果缺少交付 Skill 或必要角色，必须报告缺失，不能在 Chat 偷偷安装或跳过验证。
+
+## 按需安装与恢复
+
+根目录 `./skills install` 提供交互选择，也支持：
 
 ```sh
 ./skills install --mode skill --skill investigate --agent repo_mapper --user
@@ -30,169 +82,32 @@ Skill 模式可跨包勾选一个或多个 Skills、Subagents，只安装所选�
 ./skills uninstall --mode skill --agent repo_mapper --user
 ```
 
-安装其他条目不会改动已有受管理内容；之后安装 engineering 整包会补齐缺少的条目。
-对部分安装执行 update 只更新已安装的选择，不自动补齐整包。
-预览会提示工作流引用但未选择的 Agent，不会偷偷安装。旧安装默认保持整包语义。
+只安装选择的条目，不隐式安装提示的 companion。部分安装的 update 不自动扩展为整包；之后安装 engineering 整包会补齐缺项并保留已有受管理内容。
 
-## 相比 v3.1 的变化
+更新会先备份再替换受管理文件，包括本地模型定制。卸载也先备份当前内容，再恢复最初被替换的原件；原始备份缺失或改变时停止。不要删除仍需用于恢复的 `skillbundle-backups`。没有所有权记录时不会猜测删除其他文件。
 
-移除了运行时必需的 `routing.toml`、`route.py`、支持目录绑定和外部 WORKER-CONTRACT 文件。现在两个 Skills 自带全部方法引用，角色 TOML 自带模型、推理强度与稳定职责。
-
-**纠正此前的一点：角色 TOML 中的 `model` 和 `model_reasoning_effort` 优先于 spawn 参数。** 因此，不使用“固定 Terra 的同一个角色，在 spawn 时覆盖为 Astra”的方案；需要更强能力时，主 Agent 选择对应的 `_deep` 原生角色。整个过程不需要你手动指定角色或模型。
-
-安装不会修改 `config.toml`、`AGENTS.md`、主模型、MCP、权限或其他无关 Skills/Agents。安装管理脚本只在安装、更新、检查、卸载时运行，**执行工作流不需要 Python**。脚本需要 Python 3.11+，只有标准库依赖。
-
-## 已安装 v3.1：更新到 v4
-
-先停止正在使用旧 bundle 的任务；解压 v4，在**新包目录**执行：
-
-```bash
-cd SkillBundle-v4
-python3 scripts/manage.py update --user --dry-run
-python3 scripts/manage.py update --user
-```
-
-更新会读取并校验 v3.1 的安装记录，备份当前受管理内容，安装原生角色与 Skills，移除已迁出的旧路由支持文件和 v3 状态文件，并保留安装前原始文件的恢复点。不会执行旧脚本。
-
-对于已有项目级安装，使用以下命令**替代**全局命令：
-
-```bash
-python3 scripts/manage.py update --repo /absolute/path/to/project-root
-```
-
-用户级与项目级是两个独立安装目标；更新其中一个不会偷偷修改另一个。
-
-`update` 不联网下载版本。下载新版 → 解压 → 从新版目录执行 `update`。如果新增角色与不属于旧安装的同名文件冲突，先查看预览；确认替换后加 `--replace`，会先保留原文件。
-
-## 首次安装
-
-```bash
-cd SkillBundle-v4
-python3 scripts/manage.py install --user
-```
-
-遇到同名不同内容时会停止，不会直接覆盖。确认要接管这些准确路径后：
-
-```bash
-python3 scripts/manage.py install --user --replace
-```
-
-项目安装把 `--user` 换成 `--repo /absolute/path/to/project-root`。没有安装记录时 `update` 会报错，不会将不明文件推定为本包所有。
-
-## 查看与卸载
-
-```bash
-python3 scripts/manage.py status --user
-python3 scripts/manage.py uninstall --user --dry-run
-python3 scripts/manage.py uninstall --user
-```
-
-`status` 显示文件是否存在/被修改，以及 TOML 中**配置的**模型；不代表实际子线程已使用该模型。
-
-即使删除了解压目录，全局安装后仍可运行：
+删除源码目录后，已安装的管理器仍可用于 status/uninstall：
 
 ```bash
 python3 ~/.codex/skillbundle/manage.py status --user
 python3 ~/.codex/skillbundle/manage.py uninstall --user
 ```
 
-设置了 `CODEX_HOME` 时，用相应路径替换 `~/.codex`。项目级可从项目下 `.codex/skillbundle/manage.py` 执行，并提供 `--repo`。
+使用自定义 CODEX_HOME 或项目级安装时改用相应路径。管理器可以回滚捕获到的失败，但不承诺断电或强杀下的跨目录原子性；不要与活跃工作流或其他写入并发更新。
 
-卸载处理安装记录中经路径校验的本包内容，备份当前版本，并恢复最初被替换的原文件。**安装后自己修改过的受管理文件也会先备份，不会直接丢弃。** 原始备份丢失或被修改时，停止而不是假装恢复成功。没有记录时不会猜测并删除同名 Skills 或 Agents。
+v3.1 迁移会校验旧所有权、保留原始恢复点并移除旧路由支持文件。`create-deviceshifu` 自 v4.2 起是[独立 collection](../create-deviceshifu/README.md)；从 v4.1 更新后可用 `./skills install create-deviceshifu --user` 单独安装。更多细节见 [迁移与恢复](docs/migration.zh-CN.md)。
 
-更新会替换受管理文件，包括本地自定义模型配置，并保留更新前副本；要持续保留定制模型，可在新 release 的 TOML 中保留你的设置后更新。不要在活跃任务中改角色配置。
+## 原生角色与模型
 
-## 安装后的结构
+本次不改变角色、模型、推理强度或 sandbox 权限。角色 TOML 中固定的模型/effort 优先于 spawn 参数；需要更强能力时选择对应 `_deep`，不是对同一角色口头覆盖。基础与 deep 职责和权限一致，不能靠换模型获得缺失的产品决定或操作权限。
 
-```text
-~/.agents/skills/
-├── investigate/
-│   ├── SKILL.md
-│   ├── agents/openai.yaml
-│   └── references/              自带全部方法，不跨目录引用支持文件
-└── deliver-pr/
-    ├── SKILL.md
-    ├── agents/openai.yaml
-    └── references/
+默认分工与来源见 [英文说明](README.md) 和 [官方来源](docs/sources.md)。模型可用性、实际加载和身份必须在运行时确认。`config/config.toml.example` 仅提供可选原生配置；已有 `[agents]` 时合并键，不要重复表头。
 
-~/.codex/
-├── agents/
-│   ├── repo_mapper.toml
-│   ├── docs_checker.toml
-│   ├── ...                     其余基础角色
-│   └── *_deep.toml             对应职责的加强配置
-├── skillbundle/
-│   ├── manage.py               仅安装管理使用，不是运行时框架
-│   ├── VERSION
-│   └── state.json              安装所有权和恢复点，不是任务状态数据库
-└── skillbundle-backups/         更新/卸载前的内容与恢复清单
-```
-
-项目级安装使用项目内 `.agents/skills` 和 `.codex`。设置 `CODEX_HOME` 只改变本安装器的用户级 Codex 路径，Skills 仍在 `$HOME/.agents/skills`。
-
-**不需要在 `config.toml` 逐个注册这些角色或引用一个 bundle folder。** `skills/*/agents/openai.yaml` 是 Skill 的展示/调用元数据，不是 custom subagent 配置。原生 subagent 是 `.codex/agents/*.toml`。
-
-## 原生模型配置
-
-| 基础角色 | 职责 | 本包初始模型 / effort | 加强版 |
-| --- | --- | --- | --- |
-| `repo_mapper` | 定位入口、实现、测试 | Luna / low | 无 |
-| `docs_checker` | 确认一个外部版本事实 | Luna / low | 无 |
-| `flow_tracer` | 追踪一条执行/数据/状态路径 | Sol / medium | `_deep` |
-| `contract_analyst` | 对照边界两端 contract | Sol / medium | `_deep` |
-| `behavior_verifier` | 真实复现与行为验证 | Luna / medium | `_deep` |
-| `designer` | 分析一个必要设计取舍 | Sol / medium | `_deep` |
-| `scope_guard` | 独立检查方案的遗漏、冲突、越界 | Luna / medium | `_deep` |
-| `implementer` | 实现一个批准的切片与单测 | Sol / medium | `_deep` |
-| `test_author` | 独立回归、contract、E2E 测试 | Sol / medium | `_deep` |
-| `code_reviewer` | 独立审查完整候选 | Sol / medium | `_deep` |
-
-全部 `_deep` 初始使用 Astra / high。这些分配是本包的初始工程策略，不是经实测得出的最优模型组合，也不保证更快或更省 token。
-
-例如：
-
-```toml
-# ~/.codex/agents/contract_analyst.toml
-model = "gpt-6-sol"
-model_reasoning_effort = "medium"
-```
-
-```toml
-# ~/.codex/agents/contract_analyst_deep.toml
-model = "gpt-6-astra"
-model_reasoning_effort = "high"
-```
-
-改模型只改相应角色 TOML，不改工作流 Skills。权限不足、需求缺失和未批准的决定不靠换模型解决。当前客户端或账号拒绝某个模型时，必须报告，不能谎称角色成功运行。
-
-## 可选设置，不是安装必需项
-
-`config/config.toml.example` 仅展示原生子线程开关和并发上限。已有 `[agents]` 时合并键，不要重复追加表头。安装器不自动写入。若现有配置禁用了 subagent，它会尽可能提示，但不会自行提升权限。
-
-`config/AGENTS.md.snippet` 只是可手工合并的短说明；**不需要加入 AGENTS.md 才能使用这两个 Skills**。工作流本身已包含编排规则，避免重复配置同一份流程。
-
-安装/更新后新开一个 Codex 任务；按 [运行检查](docs/runtime-smoke-test.md) 核实实际角色、模型及工具权限。用户级/项目级同时存在同名 Skill 时可能重复出现，应该只保留所需作用域的安装，不要让卸载脚本猜测另一份归属。
-
-## 边界与恢复
-
-`$investigate` 始终只读。明确调用 `$deliver-pr` 即授权当前边界清楚的任务，在既有仓库与工具权限内调查、最小设计、实现、测试、独立 Review 并创建 Draft PR；不再为正常方案或提交 PR 额外索取批准。新增产品行为、业务风险取舍、跨仓库授权及高风险/生产操作仍须明确升级确认。
-
-默认同一 worktree 一个写入者；验证与 review 检查稳定候选。模型加强不放宽权限。reviewer 不成为修复者，旧候选的 PASS 不用于新候选。不能伪造真实复现、测试结果、独立审查或实际模型身份。
-
-只创建/更新 Draft PR，不 merge、deploy、release、force-push、rebase、amend、reset 或 clean。跨仓库只读调查不意味着授权修改第二个仓库。
-
-备份保留在 `skillbundle-backups`；不会自动清空。跨版本保留的最初原件也可能位于该目录，**不要在需要恢复时删除它**。管理脚本对可捕获错误进行回滚，备份清单先于变更写入；不声称对突然断电/强杀具备跨目录原子性。详见 [迁移与恢复](docs/migration.zh-CN.md)。
-
-## 离线自检
+## 验证
 
 ```bash
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -v
 ```
 
-结果见 [VALIDATION.md](docs/VALIDATION.md)。离线检查不证明 Codex App 已加载角色、账号模型权限可用，或行为评测已通过。实际工作流试验见 [evals/cases.md](evals/cases.md)。
-
-
-## v4.4 模型分工
-
-普通工程角色不再统一停留在 GPT-6 Sol：`flow_tracer`、`contract_analyst`、`implementer`、`test_author` 使用 GPT-6.1 Sol / medium；`designer`、`code_reviewer` 使用 GPT-6.1 Sol / high；`scope_guard` 使用 GPT-6.1 Sol / medium。`repo_mapper`、`docs_checker` 继续使用 Luna / low，`behavior_verifier` 继续使用 Luna / medium。所有 `_deep` 角色仍保持 Astra / high，只用于困难或高风险任务，不与普通角色重复执行。
+[当前仓库验证记录](../../docs/validation.md) 与 [历史包报告](docs/VALIDATION.md) 分开。离线指令契约检查不证明真实 Codex 对话行为通过；两种入口、停止、恢复与取消执行等场景见 [行为评测](evals/cases.md)。未执行的验证必须明确标记，不能把历史 PASS 当作本次结果。

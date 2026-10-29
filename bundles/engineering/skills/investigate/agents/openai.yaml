@@ -1,6 +1,6 @@
 interface:
   display_name: "Investigate"
-  short_description: "Investigate and prepare a focused plan"
-  default_prompt: "Use $investigate on the current task. Gather only necessary evidence, delegate focused questions, and present one plan for approval. Do not implement."
+  short_description: "Explore read-only and clarify in Chat"
+  default_prompt: "Use $investigate to explore the current question read-only. Inspect the relevant repository, explain the evidence and clarify material requirements in Chat. Do not edit files, run write-producing experiments or create a Design Doc. A clear discussion does not authorize implementation; preserve any existing parent delivery intent for handoff."
 policy:
   allow_implicit_invocation: false
